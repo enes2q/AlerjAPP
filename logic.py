@@ -4,6 +4,9 @@ import requests
 # kodun icinde 50 farkli yeri arayip degistirmekle ugrasmayalim. Tek yerden yonetelim.
 BASE = "https://world.openfoodfacts.org/api/v2"
 
+# Open Food Facts, istek atan uygulamanin kendini tanitmasini istiyor.
+HEADERS = {"User-Agent": "AlerjApp/1.0 (https://github.com/enes2q/AlerjAPP)"}
+
 # Burasi bizim ceviri merkezimiz. Kullanici "sut" yazar ama API veritabaninda bu "milk", "lactose" 
 # veya "whey" olarak gecer. O yuzden bir sozluk (dictionary) yapisi kurduk.
 # Listeleri koseli parantezde tuttuk cunku bir alerjenin birden fazla karsiligi olabiliyor.
@@ -57,7 +60,8 @@ def api_urun_bul(barcode):
     barcode = (barcode or "").strip()
     
     # Eger barkod bos geldiyse sunucuyu bosuna mesgul etmeyelim, direkt donelim.
-    if not barcode: 
+    # Barkod sadece rakamlardan olusur. Baska bir sey gelirse URL'ye hic koymuyoruz.
+    if not barcode.isdigit():
         return None 
 
     # F-string teknigi ile dinamik URL olusturuyoruz.
@@ -72,14 +76,14 @@ def api_urun_bul(barcode):
     try:
         # requests.get ile internet kapisini calip "Veriyi ver" diyoruz.
         # timeout=8 parametresi onemli: "8 saniye cevap gelmezse pes et, programi dondurma."
-        r = requests.get(url, params=params, timeout=8)
+        r = requests.get(url, params=params, headers=HEADERS, timeout=8)
         
         # Eger sunucu 404 (Bulunamadi) veya 500 (Sunucu Hatasi) donerse hata firlatiyoruz.
         r.raise_for_status()
         
         # Gelen veri JSON formatindadir. Bunu Python'un anlayacagi Sozluge (Dictionary) ceviriyoruz.
         data = r.json()
-    except:
+    except (requests.RequestException, ValueError):
         # Baglanti hatasi olursa sessizce None donuyoruz, kullaniciya karmasik hata kodlari gostermiyoruz.
         return None
 
@@ -156,7 +160,7 @@ def analiz_et(barkod, kullanici_alerjisi):
     
     # Urun bulunamazsa islem yapmanin anlami yok, hata donuyoruz.
     if not bulunan_urun:
-        return {"durum": "HATA", "baslik": "Ürün Bulunamadı", "mesaj": "Barkod hatalı veya ürün kayıtlı değil."}
+        return {"durum": "HATA", "baslik": "Ürün Bulunamadı", "mesaj": "Barkod hatalı, ürün kayıtlı değil veya bağlantı kurulamadı."}
 
     # Alerjen girilmemisse neyi arayacagimizi bilemeyiz.
     if not kullanici_alerjisi:
@@ -238,13 +242,21 @@ def analiz_et(barkod, kullanici_alerjisi):
                 "mesaj": f"Üretim hattından bulaşma riski var: **'{etiket.upper()}'**\n(Pakette 'May contain {etiket}' yazıyor olabilir)"
             }
 
-    # --- SONUÇ: TEMİZ ---
-    # Eger kod buraya kadar geldiyse ve hicbir 'return' calismadiysa,
-    # demek ki hicbir listede alerjen bulamadik. Urun guvenlidir.
+    # --- 4. KONTROL: VERI EKSIK MI? ---
+    # Icindekiler bilgisi yoksa "temiz" diyemeyiz. Bilgi olmamasi, alerjen olmadigi anlamina gelmez.
+    if not any(urun_icindekiler_metni):
+        return {
+            "durum": "BILINMIYOR",
+            "baslik": "KONTROL EDİLEMEDİ",
+            "mesaj": f"**{marka_adi} - {urun_adi}** için içindekiler bilgisi yok.\nPaketin üzerindeki listeyi kontrol edin."
+        }
+
+    # --- SONUÇ: ESLESME YOK ---
+    # Veritabani eksik veya hatali olabilir, o yuzden kesin "guvenli" demiyoruz.
     return {
         "durum": "YESIL",
-        "baslik": "GÜVENLİ GÖRÜNÜYOR",
-        "mesaj": f"**{marka_adi} - {urun_adi}** analiz edildi.\nArananlar: {', '.join(aranacak_etiketler)}\nTemiz çıktı."
+        "baslik": "EŞLEŞME BULUNAMADI",
+        "mesaj": f"**{marka_adi} - {urun_adi}** analiz edildi.\nArananlar: {', '.join(aranacak_etiketler)}\nYine de paketin üzerindeki listeyi kontrol edin."
     }
 
 # Bu kisim sadece dosyayi dogrudan calistirirsan devreye girer.

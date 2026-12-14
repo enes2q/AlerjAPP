@@ -63,6 +63,10 @@ if st.button("KONTROL ET", use_container_width=True):
             # \n\n karakteri ile baslik ve mesaj arasina bosluk birakarak okunabilirligi artiriyoruz.
             st.error(baslik + "\n\n" + mesaj)
             
+        elif durum == "BILINMIYOR":
+            # Veri eksikse yesil gostermek yaniltici olur, sari uyari veriyoruz.
+            st.warning(baslik + "\n\n" + mesaj)
+
         elif durum == "TURUNCU":
             # Eser miktar veya bulasma riski varsa st.warning ile sari/turuncu uyari veriyoruz.
             # Bu, "Yasak degil ama dikkatli ol" anlamina gelir.
