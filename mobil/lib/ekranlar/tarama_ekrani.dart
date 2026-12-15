@@ -5,16 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../analiz.dart';
-import '../depo.dart';
+import '../durum.dart';
+import '../l10n/gen/app_localizations.dart';
 import '../off_api.dart';
+import '../profil.dart';
 import '../tema.dart';
-import '../urun.dart';
 import '../urun_servisi.dart';
-import 'gecmis_ekrani.dart';
-import 'profil_ekrani.dart';
 import 'sonuc_ekrani.dart';
 
-/// Kameranın bildirdiği değerlerden ilk geçerli barkod.
+/// Kameranın bildirdiği değerlerden kontrol hanesi doğru olan ilk barkod.
 String? gecerliBarkod(Iterable<String?> hamDegerler) {
   for (final d in hamDegerler) {
     final b = d == null ? null : barkodTemizle(d);
@@ -23,11 +22,11 @@ String? gecerliBarkod(Iterable<String?> hamDegerler) {
   return null;
 }
 
-/// Ana ekran: tam ekran kamera. İlk okumada durur, sonucu gösterir, dönünce yeniden başlar.
+/// Tara sekmesi: tam ekran kamera. İlk okumada durur, sonucu gösterir, dönünce yeniden başlar.
 class TaramaEkrani extends StatefulWidget {
-  const TaramaEkrani({super.key, required this.depo, required this.servis});
+  const TaramaEkrani({super.key, required this.durum, required this.servis});
 
-  final Depo depo;
+  final UygulamaDurumu durum;
   final UrunServisi servis;
 
   @override
@@ -89,51 +88,60 @@ class _TaramaEkraniState extends State<TaramaEkrani> with WidgetsBindingObserver
   Future<void> _isle(String barkod) async {
     if (_isleniyor) return;
     setState(() => _isleniyor = true);
-    unawaited(HapticFeedback.heavyImpact());
+    if (widget.durum.ayarlar.titresim) unawaited(HapticFeedback.heavyImpact());
     await _kamera.stop();
     try {
-      final (bulundu, urun) = await _getirTekrarla(barkod);
-      if (!bulundu || !mounted) return;
-      final profil = widget.depo.profilOku();
-      if (profil == null) return;
-      await Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => SonucEkrani(sonuc: analizEt(urun, profil), urun: urun),
+      final getirilen = await _getirTekrarla(barkod);
+      if (getirilen == null || !mounted) return;
+      final profil = widget.durum.profil ?? const Profil(ad: '', alerjenIdleri: [], digerleri: []);
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => SonucEkrani(
+          barkod: barkod,
+          urun: getirilen.urun,
+          sonuc: analizEt(getirilen.urun, profil),
+          profil: profil,
+          besinGoster: widget.durum.ayarlar.besinGoster,
+          eski: getirilen.eski,
+          degisti: getirilen.degisti,
+        ),
       ));
     } finally {
       if (mounted) {
         setState(() => _isleniyor = false);
-        unawaited(_kamera.start());
+        if (!_duraklatildi) unawaited(_kamera.start());
       }
     }
   }
 
-  /// (false, null): kullanıcı bağlantı hatasında vazgeçti. (true, null): ürün yok.
-  Future<(bool, Urun?)> _getirTekrarla(String barkod) async {
+  /// null: kullanıcı bağlantı hatasında vazgeçti.
+  Future<Getirilen?> _getirTekrarla(String barkod) async {
     while (true) {
       setState(() => _sorguluyor = true);
       try {
-        return (true, await widget.servis.getir(barkod));
+        return await widget.servis.getir(barkod);
       } on BaglantiHatasi {
-        if (!mounted || !await _baglantiYokSor()) return (false, null);
+        if (!mounted || !await _baglantiYokSor()) return null;
       } finally {
         if (mounted) setState(() => _sorguluyor = false);
       }
     }
   }
 
-  Future<bool> _baglantiYokSor() async =>
-      await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: const Text('Bağlantı yok'),
-          content: const Text('Ürün bilgisi alınamadı. İnternet bağlantını kontrol edip tekrar dene.'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Tekrar dene')),
-          ],
-        ),
-      ) ??
-      false;
+  Future<bool> _baglantiYokSor() async {
+    final s = S.of(context);
+    return await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(s.baglantiYokBaslik),
+            content: Text(s.baglantiYokMetin),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.vazgec)),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.tekrarDene)),
+            ],
+          ),
+        ) ??
+        false;
+  }
 
   Future<void> _elleGir() async {
     _duraklatildi = true;
@@ -148,24 +156,16 @@ class _TaramaEkraniState extends State<TaramaEkrani> with WidgetsBindingObserver
     }
   }
 
-  Future<void> _ac(Widget ekran) async {
-    _duraklatildi = true;
-    await _kamera.stop();
-    if (!mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ekran));
-    _duraklatildi = false;
-    if (mounted && !_isleniyor) unawaited(_kamera.start());
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
+    final s = S.of(context);
+    return ColoredBox(
+      color: Colors.black,
+      child: Stack(
         fit: StackFit.expand,
         children: [
           MobileScanner(controller: _kamera, errorBuilder: _kameraHatasi),
-          const _Cerceve(),
+          _Cerceve(ipucu: s.taramaIpucu),
           Align(
             alignment: Alignment.topCenter,
             child: SafeArea(
@@ -174,20 +174,21 @@ class _TaramaEkraniState extends State<TaramaEkrani> with WidgetsBindingObserver
                 child: Row(
                   children: [
                     const Padding(
-                      padding: EdgeInsets.only(left: 8),
+                      padding: EdgeInsetsDirectional.only(start: 8),
                       child: Text('AlerjApp',
                           style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
                     ),
                     const Spacer(),
-                    IconButton(
-                      tooltip: 'Son taramalar',
-                      icon: const Icon(Icons.history, color: Colors.white),
-                      onPressed: () => _ac(GecmisEkrani(depo: widget.depo)),
-                    ),
-                    IconButton(
-                      tooltip: 'Profil',
-                      icon: const Icon(Icons.person_outline, color: Colors.white),
-                      onPressed: () => _ac(ProfilEkrani(depo: widget.depo)),
+                    ValueListenableBuilder(
+                      valueListenable: _kamera,
+                      builder: (context, durum, _) => durum.torchState == TorchState.unavailable
+                          ? const SizedBox.shrink()
+                          : IconButton(
+                              tooltip: s.fener,
+                              icon: Icon(durum.torchState == TorchState.on ? Icons.flash_on : Icons.flash_off,
+                                  color: Colors.white),
+                              onPressed: () => unawaited(_kamera.toggleTorch()),
+                            ),
                     ),
                   ],
                 ),
@@ -196,22 +197,29 @@ class _TaramaEkraniState extends State<TaramaEkrani> with WidgetsBindingObserver
           ),
           Align(
             alignment: Alignment.bottomCenter,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: kirikBeyaz, foregroundColor: koyuMetin),
-                  onPressed: _isleniyor ? null : _elleGir,
-                  icon: const Icon(Icons.keyboard),
-                  label: const Text('Elle barkod gir'),
-                ),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: kirikBeyaz, foregroundColor: koyuMetin),
+                onPressed: _isleniyor ? null : _elleGir,
+                icon: const Icon(Icons.keyboard),
+                label: Text(s.elleGir),
               ),
             ),
           ),
           if (_sorguluyor)
-            const ColoredBox(
-              color: Color(0x88000000),
-              child: Center(child: CircularProgressIndicator(color: Colors.white)),
+            ColoredBox(
+              color: const Color(0x99000000),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(color: Colors.white),
+                    const SizedBox(height: 16),
+                    Text(s.araniyor, style: const TextStyle(color: Colors.white, fontSize: 16)),
+                  ],
+                ),
+              ),
             ),
         ],
       ),
@@ -219,26 +227,22 @@ class _TaramaEkraniState extends State<TaramaEkrani> with WidgetsBindingObserver
   }
 
   Widget _kameraHatasi(BuildContext context, MobileScannerException hata, Widget? _) {
+    final s = S.of(context);
     final izinYok = hata.errorCode == MobileScannerErrorCode.permissionDenied;
     return ColoredBox(
-      color: kirikBeyaz,
+      color: Theme.of(context).colorScheme.surface,
       child: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.no_photography_outlined, size: 64, color: anaYesil),
+              Icon(Icons.no_photography_outlined, size: 64, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 16),
-              Text(
-                izinYok
-                    ? 'Kamera izni verilmedi. Ayarlar > Uygulamalar > AlerjApp > İzinler\'den açabilirsin.'
-                    : 'Kamera açılamadı.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text(izinYok ? s.kameraIzniYok : s.kameraAcilamadi,
+                  textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 16),
-              OutlinedButton(onPressed: () => unawaited(_kamera.start()), child: const Text('Tekrar dene')),
+              OutlinedButton(onPressed: () => unawaited(_kamera.start()), child: Text(s.tekrarDene)),
             ],
           ),
         ),
@@ -248,7 +252,9 @@ class _TaramaEkraniState extends State<TaramaEkrani> with WidgetsBindingObserver
 }
 
 class _Cerceve extends StatelessWidget {
-  const _Cerceve();
+  const _Cerceve({required this.ipucu});
+
+  final String ipucu;
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +271,7 @@ class _Cerceve extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text('Barkodu çerçeveye tut', style: TextStyle(color: Colors.white, fontSize: 16)),
+          Text(ipucu, style: const TextStyle(color: Colors.white, fontSize: 16)),
         ],
       ),
     );
@@ -292,7 +298,7 @@ class _ElleBarkodDiyaloguState extends State<_ElleBarkodDiyalogu> {
   void _gonder() {
     final b = barkodTemizle(_metin.text);
     if (b == null) {
-      setState(() => _hata = 'Geçersiz barkod (8–14 rakam)');
+      setState(() => _hata = S.of(context).barkodHatali);
     } else {
       Navigator.pop(context, b);
     }
@@ -300,18 +306,20 @@ class _ElleBarkodDiyaloguState extends State<_ElleBarkodDiyalogu> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return AlertDialog(
-      title: const Text('Barkod numarası'),
+      title: Text(s.barkodNumarasi),
       content: TextField(
         controller: _metin,
         autofocus: true,
         keyboardType: TextInputType.number,
-        decoration: InputDecoration(hintText: 'örn: 8690504012345', errorText: _hata),
+        maxLength: 20,
+        decoration: InputDecoration(hintText: s.barkodOrnek, errorText: _hata, errorMaxLines: 3, counterText: ''),
         onSubmitted: (_) => _gonder(),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
-        FilledButton(onPressed: _gonder, child: const Text('Kontrol et')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(s.vazgec)),
+        FilledButton(onPressed: _gonder, child: Text(s.kontrolEt)),
       ],
     );
   }
