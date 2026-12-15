@@ -1,0 +1,104 @@
+{
+  "aciklama": "AB'nin 14 ana alerjeni. 'etiket' Open Food Facts alerjen etiketidir. 'kelimeler' ve 'haric' kelime basinda aranan regex parcalaridir: metin once kucuk harfe cevrilir, aksanlar silinir, '-' ve '_' bosluk yapilir. 'haric' kaliplari aramadan once metinden silinir. Metin once , ; : . ( ) [ ] isaretlerinden parcalara ayrilir, '$' parcanin sonudur. 'bilinen_kelimeler' metnin Turkce/Ingilizce okunabildigini anlamak icindir.",
+  "alerjenler": [
+    {
+      "id": "gluten",
+      "ad": "Gluten (buğday, arpa, çavdar, yulaf)",
+      "etiket": "gluten",
+      "kelimeler": ["gluten", "bugday", "tambugday", "un(?= ?%|$)", "irmik", "bulgur", "kuskus", "siyez", "kavuzlu", "arpa", "cavdar", "yulaf", "tritikale", "galeta", "ekmek", "makarna", "eriste", "yufka", "biskuvi", "gofret", "wheat", "wholewheat", "(?<![a-z] )flour\\b", "(?:enriched|white|plain|bread) flour", "semolina", "couscous", "spelt", "kamut", "barley", "rye\\b", "oat", "triticale", "malt(?!od|os|oz|it|ol)", "seitan", "bread", "biscuit", "cookie", "wafer"],
+      "haric": ["glutensiz", "gluten free", "gluten icermez", "arpacik", "kara bugday"]
+    },
+    {
+      "id": "kabuklular",
+      "ad": "Kabuklu deniz ürünleri (karides, yengeç, ıstakoz)",
+      "etiket": "crustaceans",
+      "kelimeler": ["karides", "yengec", "istakoz", "kerevit", "kabuklu deniz", "deniz urun", "crustacean", "shrimp", "prawn", "crab", "lobster", "crayfish", "langoust", "krill", "shellfish", "seafood"],
+      "haric": []
+    },
+    {
+      "id": "yumurta",
+      "ad": "Yumurta",
+      "etiket": "eggs",
+      "kelimeler": ["yumurta", "egg", "albumin", "albumen", "ovalbumin", "lizozim", "lysozyme", "mayonez", "mayonnaise", "e ?1105"],
+      "haric": ["eggplant"]
+    },
+    {
+      "id": "balik",
+      "ad": "Balık",
+      "etiket": "fish",
+      "kelimeler": ["bali[kg]", "alabali[kg]", "hamsi", "ancuez", "ancuv", "somon", "uskumru", "sardal", "havyar", "surimi", "deniz urun", "fish", "anchov", "salmon", "tuna\\b", "cod\\b", "sardine", "mackerel", "herring", "trout", "caviar", "seafood"],
+      "haric": []
+    },
+    {
+      "id": "yer_fistigi",
+      "ad": "Yer fıstığı",
+      "etiket": "peanuts",
+      "kelimeler": ["yer ?fisti[kg]", "(?<!antep )(?<!sam )(?<!cam )fisti[kg]", "peanut", "groundnut", "arachid"],
+      "haric": ["arachidic"]
+    },
+    {
+      "id": "soya",
+      "ad": "Soya",
+      "etiket": "soybeans",
+      "kelimeler": ["soya", "soy\\b", "soybean", "tofu", "edamame", "tempeh", "miso\\b", "tamari"],
+      "haric": []
+    },
+    {
+      "id": "sut",
+      "ad": "Süt ve süt ürünleri (laktoz dahil)",
+      "etiket": "milk",
+      "kelimeler": ["sut", "laktoz", "laktalbumin", "laktoglobulin", "peynir", "kasar\\b", "labne", "lor\\b", "yogur[td]", "yoghurt", "tereyag", "krema", "krem santi", "kaymak", "kefir", "ayran", "kazein", "kasein", "milk", "lactose", "lactalbumin", "lactoglobulin", "dairy", "cheese", "butter", "cream", "whey", "casein", "curd", "ghee", "mozzarella", "cheddar", "parmesan", "mascarpone"],
+      "haric": ["(?:soya|badem|yulaf|pirinc|findik|hindistan cevizi) sutu", "(?:cocoa|peanut|shea|almond) butter", "coconut (?:milk|cream)", "cream of tartar"]
+    },
+    {
+      "id": "kabuklu_yemis",
+      "ad": "Sert kabuklu yemişler (fındık, ceviz, badem, Antep fıstığı, kaju)",
+      "etiket": "nuts",
+      "kelimeler": ["findi[kg]", "badem", "ceviz", "kaju", "(?<!yer )fisti[kg]", "pikan", "makademya", "macadamia", "kuru ?yemis", "sert kabuklu", "pralin", "gianduja", "marzipan", "nuts?\\b", "hazelnut", "almond", "walnut", "cashew", "pistachio", "pecan"],
+      "haric": ["hindistan cevizi", "muskat cevizi", "kucuk hindistan"]
+    },
+    {
+      "id": "kereviz",
+      "ad": "Kereviz",
+      "etiket": "celery",
+      "kelimeler": ["kereviz", "celery", "celeriac"],
+      "haric": []
+    },
+    {
+      "id": "hardal",
+      "ad": "Hardal",
+      "etiket": "mustard",
+      "kelimeler": ["hardal", "mustard"],
+      "haric": []
+    },
+    {
+      "id": "susam",
+      "ad": "Susam (tahin dahil)",
+      "etiket": "sesame-seeds",
+      "kelimeler": ["susam", "tahin", "sesame"],
+      "haric": []
+    },
+    {
+      "id": "sulfit",
+      "ad": "Kükürt dioksit ve sülfitler (E220-E228)",
+      "etiket": "sulphur-dioxide-and-sulphites",
+      "kelimeler": ["sulfit", "metabisulfit", "bisulfit", "kukurt dioksit", "sulphit", "metabisulphit", "bisulphit", "sul(?:ph|f)ur dioxide", "e ?22[0-8]"],
+      "haric": []
+    },
+    {
+      "id": "aci_bakla",
+      "ad": "Acı bakla (lupin)",
+      "etiket": "lupin",
+      "kelimeler": ["aci bakla", "termiye", "lupin", "lupen"],
+      "haric": []
+    },
+    {
+      "id": "yumusakcalar",
+      "ad": "Yumuşakçalar (midye, kalamar, ahtapot)",
+      "etiket": "molluscs",
+      "kelimeler": ["yumusakca", "midye", "kalamar", "ahtapot", "istiridye", "salyangoz", "murekkep bali", "deniz urun", "mollus[ck]", "mussel", "calamari", "squid", "octopus", "oyster", "clam\\b", "clams\\b", "scallop", "snail", "cuttlefish", "shellfish", "seafood"],
+      "haric": []
+    }
+  ],
+  "bilinen_kelimeler": ["su\\b", "suyu", "seker", "tuz", "yag", "aycicek", "palm", "misir", "nisasta", "kakao", "cikolata", "surub", "glikoz", "glukoz", "fruktoz", "dekstroz", "aroma(?:si|lar)", "renklendirici", "emulgator", "lesitin", "asitlik", "duzenleyici", "koruyucu", "kabartici", "kivam", "antioksidan", "tatlandirici", "stabilizator", "mineralli", "karbon", "vitamini", "maya", "sirke", "salca", "domates", "biber", "sogan", "sarimsak", "baharat", "patates", "pirinc", "nohut", "mercimek", "fasulye", "elma", "portakal", "limon", "meyve", "sebze", "konsantre", "dana", "tavuk", "hindi", "et\\b", "eti\\b", "kahve", "cay\\b", "bal\\b", "zeytin", "tozu", "icerir", "water", "sugar", "salt\\b", "oil", "starch", "syrup", "cocoa", "chocolate", "flavou?r", "colou?r", "emulsifier", "acidity", "regulator", "preservative", "sweetener", "thickener", "stabili[sz]er", "antioxidant", "raising agent", "yeast", "vinegar", "tomato", "pepper", "onion", "garlic", "spice", "potato", "rice", "corn", "apple", "orange", "lemon", "fruit", "vegetable", "juice", "concentrate", "beef", "chicken", "coffee", "tea\\b", "honey", "powder", "carbonated"]
+}

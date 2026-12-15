@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+primaryColor = "#2E7D4F"
+backgroundColor = "#FAF8F2"
+secondaryBackgroundColor = "#E9F0E4"
+textColor = "#1F2D24"
+
+[server]
+# Profil saglik bilgisi icerir, ayni agdaki baska cihazlar acamasin.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false

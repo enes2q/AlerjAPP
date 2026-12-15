@@ -1,82 +1,68 @@
+import re
+
 import streamlit as st
-# logic.py dosyasini cagiriyoruz. Burasi uygulamanin beyni (backend) sayilir.
-# Arayuz kodlariyla islem kodlarini ayirmak (Separation of Concerns) yazilim mimarisi acisindan onemlidir.
-# Arayuz sadece gosterir, logic dosyasi ise hesaplar ve veri ceker.
+
+import depo
 import logic
 
-# Sayfanin tarayici sekmesinde gorunecek adini, ikonunu ve genel duzenini ayarliyoruz.
-# layout="centered" parametresi ozellikle mobil cihazlardan girildiginde
-# icerigin ekrana ortalanmasini ve daha duzgun gorunmesini saglar.
-st.set_page_config(page_title="Alerjen Kontrol", page_icon="A", layout="centered")
+st.set_page_config(page_title="AlerjApp", page_icon="🌿", layout="centered")
 
-# Sayfanin ana basligi ve kullaniciyi yonlendiren kisa bir bilgi notu.
-st.title("Alerjen Kontrol")
-st.write("Barkod gir -> Alerjen yaz -> Kontrol et")
 
-# Kullanicidan veri aldigimiz input alanlari.
-# Burayi adim adim numaralandirdik ki kullanici akisi kolay takip edebilsin.
+def duz_metin(metin):
+    # Urun adlarini herkes yazabiliyor: "_", "*", "[" gibi isaretler bicim veya baglanti olmasin.
+    return re.sub(r"([\\`*_\[\]()#~$:<>!|])", r"\\\1", metin)
 
-st.subheader("1) Barkod Giriniz")
-# text_input ile kullanicidan barkod verisini string (metin) olarak aliyoruz.
-# placeholder ile kutunun icine silik bir ornek yazarak kullaniciya ne girmesi gerektigini gosteriyoruz.
-barcode = st.text_input("Barkod", placeholder="Orn: 3017624010701")
 
-st.subheader("2) Alerjen Giriniz")
-# Kullanicinin alerjisini soruyoruz. Burasi da serbest metin girisi.
-alerjen = st.text_input("Alerjen (orn: sut, gluten, findik)", placeholder="Buraya yazin...")
+def profili_kaydet():
+    depo.yaz("profil", {"secili": st.session_state.secili, "diger": st.session_state.diger})
 
-st.subheader("3) Analiz")
 
-# Butona basildigi anda altindaki kod blogu calismaya baslar.
-# use_container_width=True sayesinde buton bulundugu alani tam kaplar, mobilde daha kolay tiklanir.
-if st.button("KONTROL ET", use_container_width=True):
-    
-    # Input Validation (Giris Kontrolu):
-    # Kullanici bos veri gonderip sistemi yormasin veya hataya sebep olmasin diye on kontrol yapiyoruz.
-    # .strip() metodu, kullanicinin yanlislikla bastaki veya sondaki bosluklara basmasini temizler.
-    if not barcode.strip():
-        st.warning("Lutfen barkod giriniz.")
-    elif not alerjen.strip():
-        st.warning("Lutfen alerjen giriniz.")
-    else:
-        # Eger girdiler doluysa logic dosyasindaki analiz fonksiyonunu cagiriyoruz.
-        # Bu fonksiyon internete gidip veriyi cekecek ve bize sonucu getirecek.
-        # Bu islem senkron (sirali) calisir, yani sonuc gelene kadar kod bir alt satira gecmez.
-        sonuc = logic.analiz_et(barcode.strip(), alerjen.strip())
+st.title("AlerjApp")
+st.write("Barkodu girin, ürünü alerjenlerinize göre kontrol edelim.")
 
-        # Logic dosyasindan donen veriyi (Dictionary yapisini) parcalayip degiskenlere aliyoruz.
-        # .get() kullaniyoruz ki eger sozlukte o anahtar yoksa program patlamasin, None donsun.
-        # Bu, "Defensive Programming" (Savunmaci Programlama) mantigidir.
-        durum = sonuc.get("durum")
-        baslik = sonuc.get("baslik", "")
-        mesaj = sonuc.get("mesaj", "")
+# shortcut: bu bilgisayarda tek profil var, uygulama internete acilirsa kullanici girisi gerekir.
+if "secili" not in st.session_state:
+    profil = depo.oku("profil") or {"secili": [], "diger": ""}
+    st.session_state.secili = profil["secili"]
+    st.session_state.diger = profil["diger"]
 
-        # Logic tarafindan gelen durum koduna (status code) gore arayuzde farkli renkte kutular gosteriyoruz.
-        # Kullanici metni okumasa bile rengine bakarak sonucu anlayabilmeli (Visual Feedback).
-        
-        if durum == "HATA":
-            # API baglantisi koparsa veya urun bulunamazsa kirmizi hata mesaji gosteriyoruz.
-            st.error(mesaj)
-            
-        elif durum == "KIRMIZI":
-            # Yasakli madde tespit edildiginde st.error kullanarak dikkat cekici kirmizi bir alan olusturuyoruz.
-            # \n\n karakteri ile baslik ve mesaj arasina bosluk birakarak okunabilirligi artiriyoruz.
-            st.error(baslik + "\n\n" + mesaj)
-            
-        elif durum == "BILINMIYOR":
-            # Veri eksikse yesil gostermek yaniltici olur, sari uyari veriyoruz.
-            st.warning(baslik + "\n\n" + mesaj)
+# Aramali liste kullanmiyoruz: bulanik arama "kivi" yazani "Kükürt dioksit" secmis gibi gosteriyordu.
+st.pills(
+    "Alerjenlerim",
+    options=[a["ad"] for a in logic.ALERJENLER],
+    selection_mode="multi",
+    key="secili",
+    on_change=profili_kaydet,
+    help="Seçiminiz bu bilgisayarda saklanır.",
+)
+st.text_input(
+    "Listede olmayan alerjenlerim",
+    key="diger",
+    on_change=profili_kaydet,
+    placeholder="Örn: kivi, çilek",
+    help="Virgülle ayırın. Bunlar yalnızca içindekiler metninde aranır.",
+)
 
-        elif durum == "TURUNCU":
-            # Eser miktar veya bulasma riski varsa st.warning ile sari/turuncu uyari veriyoruz.
-            # Bu, "Yasak degil ama dikkatli ol" anlamina gelir.
-            st.warning(baslik + "\n\n" + mesaj)
-            
-        elif durum == "YESIL":
-            # Herhangi bir risk bulunmadiginda st.success ile yesil onay kutusu gosteriyoruz.
-            st.success(baslik + "\n\n" + mesaj)
-            
-        else:
-            # Eger yukaridaki durumlarin hicbiri degilse (beklenmeyen bir kod gelirse),
-            # st.info ile mavi bir bilgilendirme kutusu gosteriyoruz.
-            st.info("Beklenmeyen durum degeri alindi.")
+# Form sayesinde Enter tusu ve USB barkod okuyucu da kontrolu baslatir.
+with st.form("kontrol"):
+    barkod = st.text_input("Barkod", placeholder="Örn: 3017620422003")
+    basildi = st.form_submit_button("Kontrol et", type="primary", width="stretch")
+
+if basildi:
+    with st.spinner("Ürün kontrol ediliyor..."):
+        sonuc = logic.analiz_et(barkod, st.session_state.secili + [st.session_state.diger])
+
+    kutu = {
+        "KIRMIZI": (st.error, "⛔"),
+        "TURUNCU": (st.warning, "⚠️"),
+        "BILINMIYOR": (st.warning, "❔"),
+        "YESIL": (st.success, "✅"),
+        "HATA": (st.info, "ℹ️"),
+    }
+    goster, ikon = kutu[sonuc["durum"]]
+
+    if "urun" in sonuc:
+        st.subheader(duz_metin(sonuc["urun"]), anchor=False)
+    goster(f"**{sonuc['baslik']}**\n\n{sonuc['mesaj']}", icon=ikon)
+    for b in sonuc.get("bulgular", []):
+        st.markdown(f"{kutu[b['durum']][1]} **{duz_metin(b['alerjen'])}**: {duz_metin(b['aciklama'])}")

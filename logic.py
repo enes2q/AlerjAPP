@@ -1,267 +1,222 @@
+import json
+import re
+import unicodedata
+from pathlib import Path
+
 import requests
 
-# API'nin ana adresi. Bunu en tepeye sabitliyoruz ki yarin obur gun adres degisirse
-# kodun icinde 50 farkli yeri arayip degistirmekle ugrasmayalim. Tek yerden yonetelim.
+import depo
+
+# API'nin ana adresi. Adres degisirse tek yerden degistiririz.
 BASE = "https://world.openfoodfacts.org/api/v2"
 
 # Open Food Facts, istek atan uygulamanin kendini tanitmasini istiyor.
 HEADERS = {"User-Agent": "AlerjApp/1.0 (https://github.com/enes2q/AlerjAPP)"}
 
-# Burasi bizim ceviri merkezimiz. Kullanici "sut" yazar ama API veritabaninda bu "milk", "lactose" 
-# veya "whey" olarak gecer. O yuzden bir sozluk (dictionary) yapisi kurduk.
-# Listeleri koseli parantezde tuttuk cunku bir alerjenin birden fazla karsiligi olabiliyor.
-# Ornegin "findik" arayan biri icin hem "hazelnut" hem de genel "nuts" uyarilarina bakmamiz lazim.
-TR2EN = {
-    "sut": ["milk", "lactose", "whey", "dairy"],     # Süt türevleri
-    "süt": ["milk", "lactose", "whey", "dairy"],     # Türkçe karakterli hali
-    "peynir": ["cheese", "milk"],                    # Peynir de süttür
-    "yogurt": ["yogurt", "milk"],
-    "tereyag": ["butter", "milk"],
-    
-    # Kuruyemisler (Burada coklu etiket mantigi onemli: Hem ozele hem genele bakiyoruz)
-    "findik": ["hazelnut", "nuts"], 
-    "fındık": ["hazelnut", "nuts"], 
-    "fistik": ["pistachio", "nuts"], 
-    "fıstık": ["pistachio", "nuts"],
-    "yer fistigi": ["peanuts", "nuts"],
-    "badem": ["almonds", "nuts"],
-    "ceviz": ["walnuts", "nuts"],
-    "kaju": ["cashew", "nuts"],
-    
-    # Tahillar
-    "gluten": ["gluten", "wheat", "barley", "rye", "oats"], # Gluten iceren her sey
-    "bugday": ["wheat", "gluten"],
-    
-    # Digerleri
-    "balik": ["fish"],
-    "yumurta": ["eggs", "egg"],
-    "soya": ["soybeans", "soy"],
-}
+# Sadece lazim olan alanlari istiyoruz, cevap kucuk ve hizli geliyor.
+ALANLAR = (
+    "product_name,product_name_tr,brands,ingredients,ingredients_text,"
+    "ingredients_text_tr,ingredients_text_en,traces_tags,allergens_tags"
+)
 
-# Gelen metni bilgisayarin anlayacagi standarta indirgeyen fonksiyon.
-# Bilgisayar icin "Süt" ve "sut" tamamen farkli seylerdir (ASCII kodlari farkli).
-# Biz burada hepsini kucuk harfe ve Ingilizce karaktere cevirip esitliyoruz ki karsilastirma hatasi olmasin.
+# Uretici tarifi degistirebilir, o yuzden kayitli urunu bir hafta sonra yeniden cekiyoruz.
+KAYIT_SURESI = 7 * 24 * 60 * 60
+
+_sozluk = json.loads(Path(__file__).with_name("alerjenler.json").read_text(encoding="utf-8"))
+ALERJENLER = _sozluk["alerjenler"]
+
+# "süt alerjisi", "süt ürünleri" gibi yazimlarda tek basina alerjen olmayan kelimeler.
+DOLGU = {"alerjisi", "alerji", "alerjim", "urunleri", "urunu", "urun", "ve", "dahil"}
+
+
+class BaglantiHatasi(Exception):
+    """API'ye ulasilamadi. "Urun kayitli degil" durumundan farklidir."""
+
+
+def _kalip(parcalar):
+    # Kelime basinda ariyoruz: "nuts" "coconuts" icinde, "soy" "soyulmus" icinde bulunmasin.
+    return re.compile(r"(?<![a-z])(?:" + "|".join(parcalar) + ")") if parcalar else None
+
+
+AYRAC = re.compile(r"[,;:.()\[\]]")
+KALIPLAR = {a["id"]: (_kalip(a["kelimeler"]), _kalip(a["haric"])) for a in ALERJENLER}
+BILINEN = _kalip(_sozluk["bilinen_kelimeler"] + [k for a in ALERJENLER for k in a["kelimeler"]])
+
+
 def metni_temizle(metin):
-    # Eger gelen veri bos (None) ise islem yapmaya calisip programi cokertmeyelim.
-    # Bos bir string donup fonksiyonu guvenli sekilde bitiriyoruz (Guard Clause).
-    if not metin: 
-        return "" 
+    """Kucuk harf, aksansiz, tek bosluklu metin: "_SÜT_  tozu" -> "sut tozu"."""
+    ayrik = unicodedata.normalize("NFKD", (metin or "").replace("ı", "i"))
+    sade = "".join(c for c in ayrik if not unicodedata.combining(c)).lower()
+    return re.sub(r"[\s_\-]+", " ", sade).strip()
 
-    # Karakter degisim tablosu. Turkce karakterleri Ingilizce karsiliklariyla degistiriyoruz.
-    # replace() yerine maketrans() kullandik cunku buyuk verilerde daha performansli calisiyor.
-    ceviri = str.maketrans("ğĞüÜşŞıİöÖçÇ", "gGuUsSiIoOcC")
-    
-    # Sirasiyla: Karakterleri degistir -> Kucuk harfe cevir -> Bastaki sondaki bosluklari sil.
-    return metin.translate(ceviri).lower().strip()
 
-# Barkodu alip internetten urunu getiren ana fonksiyonumuz.
-def api_urun_bul(barcode):
-    # Once barkodu temizliyoruz, kullanici yanlislikla bosluk birakmis olabilir.
-    barcode = (barcode or "").strip()
-    
-    # Eger barkod bos geldiyse sunucuyu bosuna mesgul etmeyelim, direkt donelim.
-    # Barkod sadece rakamlardan olusur. Baska bir sey gelirse URL'ye hic koymuyoruz.
-    if not barcode.isdigit():
-        return None 
+def barkod_gecerli(barkod):
+    if not re.fullmatch(r"[0-9]{8}|[0-9]{12,14}", barkod):
+        return False
+    # 0 ile baslayan 8 haneli kodlar UPC-E olabilir, onlarin kontrol basamagi farkli hesaplanir.
+    if len(barkod) == 8 and barkod[0] == "0":
+        return True
+    return sum(int(r) * (3 if i % 2 else 1) for i, r in enumerate(reversed(barkod))) % 10 == 0
 
-    # F-string teknigi ile dinamik URL olusturuyoruz.
-    url = f"{BASE}/product/{barcode}"
-    
-    # Optimizasyon: API'den butun veriyi (resimler, ulkeler vs.) istemiyoruz.
-    # Sadece isim, marka ve icindekiler lazim. Boylece hem veri tasarrufu yapiyoruz hem de hiz kazaniyoruz.
-    params = {"fields": "product_name,brands,ingredients,traces_tags,allergens_tags,ingredients_text"}
 
-    # Try-Except Blogu: Internet kesik olabilir, sunucu cevap vermeyebilir veya cok yavas olabilir.
-    # Bu blok sayesinde program hata verip kapanmak yerine kontrollu bir sekilde yonetiliyor.
+def _maddeleri_ac(maddeler):
+    # Alt maddeler ic ice geliyor: "emulgator (soya lesitini)".
+    for m in maddeler or []:
+        yield {"ad": m.get("id") or m.get("text") or "", "taniniyor": bool(m.get("is_in_taxonomy"))}
+        yield from _maddeleri_ac(m.get("ingredients"))
+
+
+def urun_getir(barkod):
+    """Urunu once yerel kayittan, yoksa API'den getirir. Urun kayitli degilse None doner."""
+    kayitli = depo.oku("urun:" + barkod, KAYIT_SURESI)
+    if kayitli:
+        return kayitli
+
     try:
-        # requests.get ile internet kapisini calip "Veriyi ver" diyoruz.
-        # timeout=8 parametresi onemli: "8 saniye cevap gelmezse pes et, programi dondurma."
-        r = requests.get(url, params=params, headers=HEADERS, timeout=8)
-        
-        # Eger sunucu 404 (Bulunamadi) veya 500 (Sunucu Hatasi) donerse hata firlatiyoruz.
+        r = requests.get(f"{BASE}/product/{barkod}", params={"fields": ALANLAR}, headers=HEADERS, timeout=8)
+        if r.status_code == 404:
+            return None
         r.raise_for_status()
-        
-        # Gelen veri JSON formatindadir. Bunu Python'un anlayacagi Sozluge (Dictionary) ceviriyoruz.
-        data = r.json()
-    except (requests.RequestException, ValueError):
-        # Baglanti hatasi olursa sessizce None donuyoruz, kullaniciya karmasik hata kodlari gostermiyoruz.
+        p = r.json().get("product")
+    except (requests.RequestException, ValueError) as hata:
+        raise BaglantiHatasi from hata
+    if not p:
         return None
 
-    # Gelen paketin icinden asil urun verisini cikariyoruz.
-    product = data.get("product")
-    
-    # Barkod hataliysa API bos donebilir. Kontrol sart.
-    if not product: 
-        return None
-
-    # Veri Cekme: .get() kullaniyoruz ki anahtar yoksa hata vermesin, varsayilan deger ("Marka Yok") donsun.
-    # Bu sayede kodumuz daha dayanikli (robust) oluyor.
-    ad = product.get("product_name") or "İsimsiz Ürün"
-    marka = product.get("brands") or "Marka Yok"
-
-    # --- İçindekiler Listesini Hazirlama ---
-    icindekiler = []
-    # API bazen listeyi duzgun veriyor, once onu deniyoruz.
-    ingredients = product.get("ingredients") or []
-    
-    # Listenin icindeki her bir maddeyi sirayla geziyoruz (Iteration).
-    for ing in ingredients:
-        txt = ing.get("text") # Maddenin ismini al.
-        if txt: # Eger isim bos degilse listemize ekle.
-            icindekiler.append(txt)
-    
-    # Yedek Plan (Fallback): Eger yukaridaki liste bos geldiyse, duz metin alanina bakiyoruz.
-    # Bazen veritabaninda listeyi ayirmamis oluyorlar, duz yazi olarak duruyor.
-    if not icindekiler:
-        txt = product.get("ingredients_text", "")
-        if txt: 
-            icindekiler = [txt] # Metni tek elemanli bir liste haline getiriyoruz.
-
-    # --- VERİ TEMİZLİĞİ (Data Cleaning) ---
-    # API bize verileri "en:nuts", "fr:lait" gibi dil kodlariyla veriyor.
-    # Bizim sadece iki noktadan sonraki temiz kelimeye ihtiyacimiz var.
-    
-    # 1. Eser Miktar (Traces) Temizligi
-    traces = [] # Temizlenmis verileri koyacagimiz bos sepet.
-    ham_traces_listesi = product.get("traces_tags") or []
-    
-    # Ham listeyi tek tek geziyoruz.
-    for t in ham_traces_listesi:
-        # Gelen verinin yazi (string) oldugundan emin oluyoruz, bazen sayi gelebilir, hata olmasin.
-        if isinstance(t, str):
-            # .split(":", 1) metni ikiye boler. Örn: "en:nuts" -> ["en", "nuts"]
-            # [-1] ile listenin son elemanini yani "nuts" kismini aliyoruz.
-            temiz_veri = t.split(":", 1)[-1]
-            traces.append(temiz_veri)
-
-    # 2. Resmi Alerjenler (Allergens) Temizligi
-    allergens = [] # Yeni bos sepet.
-    ham_allergens_listesi = product.get("allergens_tags") or []
-    
-    for a in ham_allergens_listesi:
-        if isinstance(a, str):
-            # Yine ayni temizlik islemi: "en:milk" -> "milk"
-            temiz_veri = a.split(":", 1)[-1]
-            allergens.append(temiz_veri)
-
-    # Topladigimiz ve temizledigimiz veriyi paketleyip ana fonksiyona geri yolluyoruz.
-    return {
-        "ad": ad,
-        "marka": marka,
-        "icindekiler": icindekiler,
-        "eser_miktar": traces,
-        "alerjenler": allergens
+    metinler = [p.get(alan) for alan in ("ingredients_text_tr", "ingredients_text_en", "ingredients_text")]
+    urun = {
+        "ad": p.get("product_name_tr") or p.get("product_name") or "İsimsiz Ürün",
+        "marka": p.get("brands") or "Marka Yok",
+        "metinler": list(dict.fromkeys(m for m in metinler if m)),
+        "maddeler": list(_maddeleri_ac(p.get("ingredients"))),
+        "alerjenler": p.get("allergens_tags") or [],
+        "eser_miktar": p.get("traces_tags") or [],
     }
+    depo.yaz("urun:" + barkod, urun)
+    return urun
 
-# BEYIN KISMI: Barkodu ve alerjeni alip karsilastirmayi yapan ana fonksiyon.
-def analiz_et(barkod, kullanici_alerjisi):
-    # Once yukaridaki API fonksiyonunu cagirip urunu buluyoruz.
-    bulunan_urun = api_urun_bul(barkod)
-    
-    # Urun bulunamazsa islem yapmanin anlami yok, hata donuyoruz.
-    if not bulunan_urun:
-        return {"durum": "HATA", "baslik": "Ürün Bulunamadı", "mesaj": "Barkod hatalı, ürün kayıtlı değil veya bağlantı kurulamadı."}
 
-    # Alerjen girilmemisse neyi arayacagimizi bilemeyiz.
-    if not kullanici_alerjisi:
-        return {"durum": "HATA", "baslik": "Eksik Bilgi", "mesaj": "Alerjen girmediniz."}
+def _bul(alerjen_id, metin):
+    """Alerjen metinde geciyorsa gectigi maddeyi, gecmiyorsa None doner."""
+    kalip, haric = KALIPLAR[alerjen_id]
+    for parca in AYRAC.split(metin):
+        sade = metni_temizle(parca)
+        eslesme = kalip.search(haric.sub(lambda m: "#" * len(m[0]), sade) if haric else sade)
+        if eslesme:
+            # Kullanici yanlis alarmi ayirt edebilsin diye kelimeyi degil, gectigi maddeyi gosteriyoruz.
+            parca = " ".join(parca.replace("_", " ").split())
+            return parca if len(parca) <= 80 else "…" + parca[max(0, eslesme.start() - 30):][:80] + "…"
+    return None
 
-    # Kullanicinin girdigi veriyi standart hale getiriyoruz (süt -> sut).
-    alerjen_raw = metni_temizle(kullanici_alerjisi)
-    
-    # --- Kelime Genisletme (Mapping) ---
-    # TR2EN sozlugunden bakiyoruz. Eger kelime sozlukte varsa Ingilizce karsiliklarini (liste olarak) al.
-    # Eger yoksa (orn: kivi), kullanicinin yazdigini liste icine koyup devam et.
-    # Boylece hem "findik" hem de "nuts" arayabilecegiz.
-    aranacak_etiketler = TR2EN.get(alerjen_raw, [alerjen_raw])
-    
-    # Kodun asagisinda surekli sozlukten cagirmamak icin degiskenlere atiyoruz, okumasi kolay olsun.
-    marka_adi = bulunan_urun.get("marka", "Marka Yok")
-    urun_adi = bulunan_urun.get("ad", "İsimsiz Ürün")
-    
-    # --- VERİ HAZIRLIĞI (Normalization) ---
-    # Karsilastirma yaparken "Milk" ile "milk" eslesmez. O yuzden API'den gelen verileri de kucultuyoruz.
-    # Burada for dongusu kullaniyoruz ki adim adim ne yaptigimiz gorulsun.
 
-    # 1. Resmi Alerjen Listesini Kucultme
-    urun_resmi_alerjenler = []
-    for ham_alerjen in bulunan_urun["alerjenler"]:
-        temiz_alerjen = ham_alerjen.lower()
-        urun_resmi_alerjenler.append(temiz_alerjen)
+def alerjileri_coz(yazilanlar):
+    """Profili (bilinen alerjenler, listede olmayan kelimeler) olarak ayirir."""
+    bilinen, diger = {}, []
+    adlar = {a["ad"]: a for a in ALERJENLER}
+    for yazilan in yazilanlar:
+        if yazilan in adlar:
+            bilinen[adlar[yazilan]["id"]] = adlar[yazilan]
+            continue
+        for parca in re.split(r"[,;/&+]|\bve\b|\bveya\b", metni_temizle(yazilan)):
+            kalan = parca
+            for a in ALERJENLER:
+                if _bul(a["id"], parca):
+                    bilinen[a["id"]] = a
+                    kalan = re.sub(KALIPLAR[a["id"]][0].pattern + "[a-z]*", " ", kalan)
+            # "süt kivi" yazildiysa sütü bulup kiviyi sessizce atlamayalim.
+            kalan = " ".join(k for k in kalan.split() if k not in DOLGU)
+            if kalan:
+                diger.append(kalan)
+    return list(bilinen.values()), list(dict.fromkeys(diger))
 
-    # 2. Eser Miktar Listesini Kucultme
-    urun_eser_miktar = []
-    for ham_eser in bulunan_urun["eser_miktar"]:
-        temiz_eser = ham_eser.lower()
-        urun_eser_miktar.append(temiz_eser)
-    
-    # Icerik metnini de temizleyerek hazirliyoruz.
-    urun_icindekiler_metni = []
-    for madde in bulunan_urun["icindekiler"]:
-        urun_icindekiler_metni.append(metni_temizle(madde))
 
-    # --- 1. KONTROL: RESMİ ETİKETLER ---
-    # Burasi en guvenilir alandir. Eger burada varsa kesinlikle yasaktir.
-    for etiket in aranacak_etiketler:
-        # in operatoru: "Bu kelime listenin icinde var mi?" diye bakar.
-        if etiket in urun_resmi_alerjenler:
-            # return kullaniyoruz cunku buldugumuz anda fonksiyonu bitirmeliyiz.
-            # Digerlerine bakmaya gerek yok, urun zaten yasakli.
-            return {
-                "durum": "KIRMIZI",
-                "baslik": "YASAK! (Tüketmeyin)",
-                "mesaj": f"DİKKAT! Üründe alerjen etiketi bulundu: **'{etiket.upper()}'**\n(Arama: {kullanici_alerjisi})"
-            }
+def _okunabildi(urun):
+    """Icindekiler listesini gercekten anlayabildik mi? Anlamadiysak "eslesme yok" diyemeyiz."""
+    if not urun["metinler"] and not urun["maddeler"]:
+        return False
+    # API'nin dil bilgisine guvenmiyoruz: Ispanyolca metin "Ingilizce" diye gelebiliyor.
+    maddeler = urun["maddeler"] or [
+        {"ad": parca, "taniniyor": False} for m in urun["metinler"] for parca in AYRAC.split(m)
+    ]
+    taninan = toplam = 0
+    for m in maddeler:
+        ad = metni_temizle(re.sub(r"^[a-z]{2}:", "", m["ad"]))
+        # E kodlari ve sayilar her dilde aynidir, metnin dilini anladigimizi gostermez.
+        if not re.search(r"[^\W\d_]", ad) or re.fullmatch(r"e ?\d+[a-z]*", ad):
+            continue
+        toplam += 1
+        taninan += m["taniniyor"] or bool(BILINEN.search(ad))
+    # shortcut: maddelerin yarisini tanimak yeterli sayiliyor, kalan yaridaki yabanci kelime kacabilir;
+    # yanlis yesil gorulurse bu orani yukselt.
+    return toplam > 0 and taninan * 2 >= toplam
 
-    # --- 2. KONTROL: İÇİNDEKİLER METNİ ---
-    # Etikette yazmasa bile icindekiler listesinde metin olarak geciyor mu?
-    # set() kullaniyoruz: Ayni kelimeleri tekrar tekrar aramayalim diye kumeye ceviriyoruz (Optimizasyon).
-    tum_arama_kelimeleri = set(aranacak_etiketler) 
-    tum_arama_kelimeleri.add(alerjen_raw) # Kullanicinin orijinal yazdigini da (findik) ekliyoruz.
-    
-    # Iki katmanli dongu (Nested Loop):
-    # Dis dongu: Urunun icerigindeki her maddeyi gezer (un, yag, seker...).
-    for madde in urun_icindekiler_metni:
-        # Ic dongu: Bizim aradigimiz kelimeleri gezer (hazelnut, nuts, findik).
-        for kelime in tum_arama_kelimeleri:
-            # in operatoru (Metin ici arama): "fındık" kelimesi "fındık püresi" cumlesinin icinde mi?
-            if kelime in madde:
-                return {
-                    "durum": "KIRMIZI",
-                    "baslik": "YASAK! (Tüketmeyin)",
-                    "mesaj": f"İçindekiler listesinde tespit edildi: **'{kelime.upper()}'**\n(Madde: {madde})"
-                }
 
-    # --- 3. KONTROL: ESER MİKTAR (Risk Analizi) ---
-    # "İçerebilir" (May contain) uyarisina bakiyoruz. Burasi KIRMIZI degil TURUNCU alarmdir.
-    for etiket in aranacak_etiketler:
-        if etiket in urun_eser_miktar:
-            return {
-                "durum": "TURUNCU",
-                "baslik": "RİSKLİ (Eser Miktar)",
-                "mesaj": f"Üretim hattından bulaşma riski var: **'{etiket.upper()}'**\n(Pakette 'May contain {etiket}' yazıyor olabilir)"
-            }
+def _hata(baslik, mesaj):
+    return {"durum": "HATA", "baslik": baslik, "mesaj": mesaj}
 
-    # --- 4. KONTROL: VERI EKSIK MI? ---
-    # Icindekiler bilgisi yoksa "temiz" diyemeyiz. Bilgi olmamasi, alerjen olmadigi anlamina gelmez.
-    if not any(urun_icindekiler_metni):
-        return {
-            "durum": "BILINMIYOR",
-            "baslik": "KONTROL EDİLEMEDİ",
-            "mesaj": f"**{marka_adi} - {urun_adi}** için içindekiler bilgisi yok.\nPaketin üzerindeki listeyi kontrol edin."
-        }
 
-    # --- SONUÇ: ESLESME YOK ---
-    # Veritabani eksik veya hatali olabilir, o yuzden kesin "guvenli" demiyoruz.
-    return {
-        "durum": "YESIL",
-        "baslik": "EŞLEŞME BULUNAMADI",
-        "mesaj": f"**{marka_adi} - {urun_adi}** analiz edildi.\nArananlar: {', '.join(aranacak_etiketler)}\nYine de paketin üzerindeki listeyi kontrol edin."
+def analiz_et(barkod, alerjiler):
+    """Urunu profildeki tum alerjenlere gore kontrol eder, en kotu sonucu "durum" olarak doner."""
+    barkod = re.sub(r"\s", "", barkod or "")
+    if not barkod_gecerli(barkod):
+        return _hata("Barkod hatalı", "Barkodun altındaki rakamları eksiksiz yazın.")
+    bilinen, diger = alerjileri_coz(alerjiler)
+    if not bilinen and not diger:
+        return _hata("Profil boş", "Önce alerjenlerinizi seçin.")
+
+    try:
+        urun = urun_getir(barkod)
+    except BaglantiHatasi:
+        return _hata("Bağlantı kurulamadı", "Ürün kontrol edilemedi. İnternetinizi kontrol edip biraz sonra tekrar deneyin.")
+    if not urun:
+        return _hata("Ürün kayıtlı değil", "Bu barkod veritabanında yok. Paketin üzerindeki listeyi kontrol edin.")
+
+    # shortcut: metindeki "eser miktarda fındık içerebilir" de kirmizi sayilir, cunku cumlenin
+    # nerede basladigi guvenilir degil; API'nin eser etiketi olanlar turuncu gorunur.
+    icerik = urun["metinler"] + [re.sub(r"^[a-z]{2}:", "", m["ad"]) for m in urun["maddeler"]]
+    cevrilemeyen_etiket = any(not e.startswith("en:") for e in urun["alerjenler"] + urun["eser_miktar"])
+    okunabildi = _okunabildi(urun) and not cevrilemeyen_etiket
+
+    bulgular = []
+    for a in bilinen:
+        def etikette(etiketler):
+            return any(e == "en:" + a["etiket"] or _bul(a["id"], e.split(":", 1)[-1]) for e in etiketler)
+
+        kanit = next(filter(None, (_bul(a["id"], m) for m in icerik)), None)
+        if kanit:
+            bulgular.append({"alerjen": a["ad"], "durum": "KIRMIZI", "aciklama": f"İçindekilerde: {kanit}"})
+        elif etikette(urun["alerjenler"]):
+            bulgular.append({"alerjen": a["ad"], "durum": "KIRMIZI", "aciklama": "Alerjen etiketinde var"})
+        elif etikette(urun["eser_miktar"]):
+            bulgular.append({"alerjen": a["ad"], "durum": "TURUNCU", "aciklama": "Eser miktarda bulunabilir"})
+        elif not okunabildi:
+            bulgular.append({"alerjen": a["ad"], "durum": "BILINMIYOR", "aciklama": "İçindekiler bilgisi eksik veya okunamadı"})
+        else:
+            bulgular.append({"alerjen": a["ad"], "durum": "YESIL", "aciklama": "Eşleşme bulunamadı"})
+
+    # Listede olmayan alerjenin diger dillerdeki karsiligini bilmiyoruz, bulamazsak yesil diyemeyiz.
+    for kelime in diger:
+        kalip = _kalip([re.escape(kelime)])
+        if any(kalip.search(metni_temizle(m)) for m in icerik + urun["alerjenler"]):
+            bulgular.append({"alerjen": kelime, "durum": "KIRMIZI", "aciklama": "İçindekilerde geçiyor"})
+        elif any(kalip.search(metni_temizle(m)) for m in urun["eser_miktar"]):
+            bulgular.append({"alerjen": kelime, "durum": "TURUNCU", "aciklama": "Eser miktarda bulunabilir"})
+        else:
+            bulgular.append({"alerjen": kelime, "durum": "BILINMIYOR", "aciklama": "Listede olmayan alerjen, paketten kontrol edin"})
+
+    oncelik = ["KIRMIZI", "TURUNCU", "BILINMIYOR", "YESIL"]
+    bulgular.sort(key=lambda b: oncelik.index(b["durum"]))
+    durum = bulgular[0]["durum"]
+    basliklar = {
+        "KIRMIZI": "Tüketmeyin: alerjen bulundu",
+        "TURUNCU": "Riskli: eser miktarda alerjen olabilir",
+        "BILINMIYOR": "Kontrol edilemedi",
+        "YESIL": "Eşleşme bulunamadı",
     }
-
-# Bu kisim sadece dosyayi dogrudan calistirirsan devreye girer.
-# Baska dosyadan import edince calismaz, boylece guvenli test yapabiliriz.
-if __name__ == "__main__":
-    print("--- Test Başlıyor ---")
-    # Gercek bir barkodla (Nutella) test yapiyoruz.
-    print(analiz_et("3017620422003", "Fındık"))
+    return {
+        "durum": durum,
+        "baslik": basliklar[durum],
+        "mesaj": "Veritabanı eksik veya hatalı olabilir. Her zaman paketin üzerindeki listeyi kontrol edin.",
+        "urun": f"{urun['marka']} - {urun['ad']}",
+        "bulgular": bulgular,
+    }
