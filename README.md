@@ -1,6 +1,6 @@
 # AlerjApp
 
-Barkodunu girdiğiniz gıda ürününü, profilinizdeki tüm alerjenlere göre kontrol eden bir Streamlit uygulaması. Ürün bilgisi [Open Food Facts](https://world.openfoodfacts.org) veritabanından alınır, API anahtarı veya hesap gerekmez.
+Barkodunu bilgisayar kamerasına tuttuğunuz (veya elle yazdığınız) gıda ürününü, profilinizdeki tüm alerjenlere göre kontrol eden bir Streamlit uygulaması. Ürün bilgisi [Open Food Facts](https://world.openfoodfacts.org) veritabanından alınır, API anahtarı veya hesap gerekmez.
 
 > Sonuçlar tıbbi tavsiye değildir. Veritabanı eksik veya hatalı olabilir, her zaman paketin üzerindeki listeyi kontrol edin.
 
@@ -10,6 +10,13 @@ Barkodunu girdiğiniz gıda ürününü, profilinizdeki tüm alerjenlere göre k
 pip install -r requirements.txt
 streamlit run main.py
 ```
+
+## Özellikler
+
+- **Kamerayla tarama:** Barkod kendiliğinden okunur. Görüntü bilgisayardan çıkmaz. Kamera yalnızca `localhost` veya HTTPS adresinde çalışır.
+- **Ürün sayfası:** Fotoğraf, kalori, protein ve diğer besin değerleri, alerjenleri işaretli içindekiler listesi.
+- **Geçmiş ve favoriler:** Baktığınız ürünler listelenir, yeniden kontrol edilebilir. İçindekiler bilgisi değişmişse uyarı çıkar.
+- **Profil:** Ad ve alerjenler yalnızca bu bilgisayarda saklanır.
 
 ## Sonuçlar
 
@@ -26,10 +33,12 @@ Barkod hatalıysa, ürün kayıtlı değilse veya bağlantı yoksa bunlar ayrı 
 
 ## Dosyalar
 
-- `main.py`: arayüz
+- `main.py`: başlangıç ve menü
+- `sayfalar.py`: karşılama, ürün kontrolü, geçmiş ve profil sayfaları
+- `tarayici.py`, `tarayici_js/`, `static/zxing_reader.wasm`: kamerayla barkod okuma ([zxing-wasm](https://github.com/Sec-ant/zxing-wasm), lisanslar `tarayici_js/LISANSLAR.txt` içinde)
 - `logic.py`: ürün sorgulama ve alerjen eşleştirme
 - `alerjenler.json`: AB'nin 14 ana alerjeni ve Türkçe/İngilizce karşılıkları (Android sürümü de bunu kullanabilir)
-- `depo.py`: profilin ve çekilen ürünlerin yerel kaydı (`alerjapp.db`, GitHub'a gönderilmez)
+- `depo.py`: profilin, geçmişin ve çekilen ürünlerin yerel kaydı (`alerjapp.db`, GitHub'a gönderilmez)
 - `tests.py`: testler
 
 ## Testler

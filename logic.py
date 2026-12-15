@@ -16,7 +16,7 @@ HEADERS = {"User-Agent": "AlerjApp/1.0 (https://github.com/enes2q/AlerjAPP)"}
 # Sadece lazim olan alanlari istiyoruz, cevap kucuk ve hizli geliyor.
 ALANLAR = (
     "product_name,product_name_tr,brands,ingredients,ingredients_text,"
-    "ingredients_text_tr,ingredients_text_en,traces_tags,allergens_tags"
+    "ingredients_text_tr,ingredients_text_en,traces_tags,allergens_tags,image_front_url,nutriments"
 )
 
 # Uretici tarifi degistirebilir, o yuzden kayitli urunu bir hafta sonra yeniden cekiyoruz.
@@ -24,6 +24,18 @@ KAYIT_SURESI = 7 * 24 * 60 * 60
 
 _sozluk = json.loads(Path(__file__).with_name("alerjenler.json").read_text(encoding="utf-8"))
 ALERJENLER = _sozluk["alerjenler"]
+
+# (gorunen ad, API alani, birim, 100 gramda olabilecek en yuksek deger)
+BESINLER = [
+    ("Kalori", "energy-kcal", "kcal", 900),
+    ("Protein", "proteins", "g", 100),
+    ("Yağ", "fat", "g", 100),
+    ("Doymuş yağ", "saturated-fat", "g", 100),
+    ("Karbonhidrat", "carbohydrates", "g", 100),
+    ("Şeker", "sugars", "g", 100),
+    ("Lif", "fiber", "g", 100),
+    ("Tuz", "salt", "g", 100),
+]
 
 # "süt alerjisi", "süt ürünleri" gibi yazimlarda tek basina alerjen olmayan kelimeler.
 DOLGU = {"alerjisi", "alerji", "alerjim", "urunleri", "urunu", "urun", "ve", "dahil"}
@@ -66,9 +78,26 @@ def _maddeleri_ac(maddeler):
         yield from _maddeleri_ac(m.get("ingredients"))
 
 
+def _besinleri_al(ham):
+    """100 g/ml icin besin degerleri. Eksik, tahmini veya imkansiz degerler listeye girmez."""
+    besinler = {}
+    for ad, alan, birim, en_fazla in BESINLER:
+        try:
+            deger = float(ham.get(alan + "_100g"))
+        except (TypeError, ValueError):
+            continue
+        # "~" API'nin tahminidir, pakette yazan deger degildir.
+        if ham.get(alan + "_modifier") == "~" or not 0 <= deger <= en_fazla:
+            continue
+        besinler[ad] = f"{deger:.{0 if birim == 'kcal' else 1}f}".removesuffix(".0").replace(".", ",") + " " + birim
+    return besinler
+
+
 def urun_getir(barkod):
     """Urunu once yerel kayittan, yoksa API'den getirir. Urun kayitli degilse None doner."""
-    kayitli = depo.oku("urun:" + barkod, KAYIT_SURESI)
+    # Urun sozlugune alan eklenirse bu oneki degistir ki eski kayitlar yeniden cekilsin.
+    kayit = "urun2:" + barkod
+    kayitli = depo.oku(kayit, KAYIT_SURESI)
     if kayitli:
         return kayitli
 
@@ -84,6 +113,7 @@ def urun_getir(barkod):
         return None
 
     metinler = [p.get(alan) for alan in ("ingredients_text_tr", "ingredients_text_en", "ingredients_text")]
+    resim = p.get("image_front_url") or ""
     urun = {
         "ad": p.get("product_name_tr") or p.get("product_name") or "İsimsiz Ürün",
         "marka": p.get("brands") or "Marka Yok",
@@ -91,8 +121,10 @@ def urun_getir(barkod):
         "maddeler": list(_maddeleri_ac(p.get("ingredients"))),
         "alerjenler": p.get("allergens_tags") or [],
         "eser_miktar": p.get("traces_tags") or [],
+        "resim": resim if resim.startswith("https://") else "",
+        "besinler": _besinleri_al(p.get("nutriments") or {}),
     }
-    depo.yaz("urun:" + barkod, urun)
+    depo.yaz(kayit, urun)
     return urun
 
 
@@ -128,6 +160,25 @@ def alerjileri_coz(yazilanlar):
             if kalan:
                 diger.append(kalan)
     return list(bilinen.values()), list(dict.fromkeys(diger))
+
+
+def isaretle(metin, alerjiler):
+    """Icindekiler metnini (parca, alerjen_mi) ciftlerine boler, ekranda renklendirmek icin."""
+    bilinen, diger = alerjileri_coz(alerjiler)
+    kalip = _kalip([re.escape(k) for k in diger])
+    return [
+        (parca, any(_bul(a["id"], parca) for a in bilinen) or bool(kalip and kalip.search(metni_temizle(parca))))
+        for parca in re.split(f"({AYRAC.pattern})", metin)
+        if parca
+    ]
+
+
+def gecmise_ekle(barkod, urun):
+    """Urunu gecmise yazar. Icerik bilgisi son bakilandan farkliysa True doner."""
+    icerik = [metni_temizle(m) for m in urun["metinler"]] + sorted(urun["alerjenler"]) + sorted(urun["eser_miktar"])
+    eski = depo.oku("gecmis:" + barkod)
+    depo.yaz("gecmis:" + barkod, {"ad": urun["ad"], "marka": urun["marka"], "icerik": icerik})
+    return bool(eski) and eski["icerik"] != icerik
 
 
 def _okunabildi(urun):
@@ -217,6 +268,6 @@ def analiz_et(barkod, alerjiler):
         "durum": durum,
         "baslik": basliklar[durum],
         "mesaj": "Veritabanı eksik veya hatalı olabilir. Her zaman paketin üzerindeki listeyi kontrol edin.",
-        "urun": f"{urun['marka']} - {urun['ad']}",
+        "urun": urun,
         "bulgular": bulgular,
     }

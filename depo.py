@@ -23,6 +23,15 @@ def oku(anahtar, en_fazla_saniye=None):
     return json.loads(satir[0])
 
 
+def listele(onek):
+    """Anahtari verilen onekle baslayan kayitlari (anahtar, deger, zaman) olarak, en yenisi basta doner."""
+    with closing(_baglan()) as con:
+        satirlar = con.execute(
+            "SELECT anahtar, deger, zaman FROM kayit WHERE anahtar LIKE ? || '%' ORDER BY zaman DESC", (onek,)
+        ).fetchall()
+    return [(anahtar, json.loads(deger), zaman) for anahtar, deger, zaman in satirlar]
+
+
 def yaz(anahtar, deger):
     with closing(_baglan()) as con, con:
         con.execute("REPLACE INTO kayit VALUES (?, ?, ?)", (anahtar, json.dumps(deger, ensure_ascii=False), time.time()))

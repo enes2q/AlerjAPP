@@ -5,9 +5,19 @@ backgroundColor = "#FAF8F2"
 secondaryBackgroundColor = "#E9F0E4"
 textColor = "#1F2D24"
 
+[theme.sidebar]
+backgroundColor = "#EEF3E9"
+secondaryBackgroundColor = "#DDE8D6"
+
 [server]
 # Profil saglik bilgisi icerir, ayni agdaki baska cihazlar acamasin.
+# Kamera da yalnizca localhost'ta (veya HTTPS'te) calisir.
 address = "localhost"
+# static/ klasorundeki barkod okuyucu dosyasi icin gerekli.
+enableStaticServing = true
+
+[client]
+toolbarMode = "viewer"
 
 [browser]
 gatherUsageStats = false

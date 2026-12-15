@@ -5,6 +5,7 @@ Testler internete cikmaz, API cevaplari sahte veriyle degistirilir.
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import requests
@@ -24,6 +25,8 @@ def urun(metinler=None, maddeler=None, alerjenler=None, eser_miktar=None):
         "maddeler": maddeler or [],
         "alerjenler": alerjenler or [],
         "eser_miktar": eser_miktar or [],
+        "resim": "",
+        "besinler": {},
     }
 
 
@@ -166,7 +169,7 @@ class ApiTestleri(GeciciDepo):
         for c in (self.cevap(404), self.cevap(veri={"status": 0})):
             with patch("logic.requests.get", return_value=c):
                 self.assertIsNone(logic.urun_getir(NUTELLA))
-        self.assertIsNone(depo.oku("urun:" + NUTELLA))
+        self.assertIsNone(depo.oku("urun2:" + NUTELLA))
 
     def test_baglanti_ve_sunucu_hatasi(self):
         for ayar in ({"side_effect": requests.ConnectionError}, {"return_value": self.cevap(429)},
@@ -175,25 +178,143 @@ class ApiTestleri(GeciciDepo):
                 logic.urun_getir(NUTELLA)
 
 
-class ArayuzTestleri(GeciciDepo):
-    def test_profil_saklanir_ve_kontrolde_kullanilir(self):
-        ana = str(Path(__file__).with_name("main.py"))
-        sut = next(a["ad"] for a in logic.ALERJENLER if a["id"] == "sut")
-        ekran = AppTest.from_file(ana, default_timeout=30).run()
-        ekran.button_group(key="secili").set_value([sut]).run()
-        ekran.text_input(key="diger").set_value("kivi").run()
+def _sayfa(ad):
+    import sayfalar
 
-        yeni = AppTest.from_file(ana, default_timeout=30).run()
-        self.assertEqual(yeni.session_state.secili, [sut])
-        with patch("logic.urun_getir", return_value=urun(["su, şeker, kivi"])):
-            yeni.text_input[1].set_value(NUTELLA)
-            yeni.button[0].click().run()
-        self.assertFalse(yeni.exception)
-        self.assertEqual(len(yeni.error), 1)
-        self.assertEqual(len(yeni.success), 0)
+    getattr(sayfalar, ad)()
+
+
+class ArayuzTestleri(GeciciDepo):
+    ANA = str(Path(__file__).with_name("main.py"))
+    SUT = next(a["ad"] for a in logic.ALERJENLER if a["id"] == "sut")
+
+    def setUp(self):
+        super().setUp()
+        # AppTest kamera bilesenini calistiramiyor, okunan barkodu testte biz veriyoruz.
+        self.kamera = SimpleNamespace(barkod=None, acildi=None)
+        yama = patch("tarayici.barkod_tara", side_effect=lambda: self.kamera)
+        yama.start()
+        self.addCleanup(yama.stop)
+
+    def ac(self, sayfa=None):
+        test = AppTest.from_function(_sayfa, args=(sayfa,)) if sayfa else AppTest.from_file(self.ANA)
+        test.default_timeout = 30
+        ekran = test.run()
+        self.assertFalse(ekran.exception)
+        return ekran
+
+    def profil_yaz(self, **degisen):
+        depo.yaz("profil", {"ad": "Enes", "secili": [self.SUT], "diger": ""} | degisen)
+
+    def kontrol_et(self, ekran, barkod, veri):
+        with patch("logic.urun_getir", return_value=veri):
+            ekran.text_input[0].set_value(barkod)
+            next(b for b in ekran.button if b.label == "Kontrol et").click().run()
+        self.assertFalse(ekran.exception)
+        return ekran
+
+    def test_karsilama_profili_kaydeder(self):
+        ekran = self.ac()
+        self.assertIn("hoş geldiniz", ekran.title[0].value)
+        ekran.text_input(key="ad").set_value("Enes")
+        ekran.button[0].click().run()
+        self.assertEqual(ekran.error[0].value, "En az bir alerjen seçin.")
+        ekran.checkbox(key="sut").check()
+        ekran.text_input(key="diger").set_value("kivi")
+        ekran.button[0].click().run()
+        self.assertEqual(depo.oku("profil"), {"ad": "Enes", "secili": [self.SUT], "diger": "kivi"})
+        self.assertEqual(self.ac().title[0].value, "Ürün kontrolü")
+
+    def test_eski_profil_kaybolmaz(self):
+        depo.yaz("profil", {"secili": [self.SUT], "diger": "kivi"})
+        ekran = self.ac()
+        self.assertEqual([c.label for c in ekran.checkbox if c.value], [self.SUT])
+        self.assertEqual(ekran.text_input(key="diger").value, "kivi")
+
+    def test_profil_sayfasi_degisikligi_kaydeder(self):
+        self.profil_yaz()
+        ekran = self.ac("profil")
+        ekran.checkbox(key="sut").uncheck().run()
+        ekran.text_input(key="diger").set_value("kivi").run()
+        ekran.text_input(key="ad").set_value(" ").run()
+        self.assertEqual(depo.oku("profil"), {"ad": "Enes", "secili": [], "diger": "kivi"})
+
+    def test_urun_sayfasi(self):
+        self.profil_yaz(diger="kivi")
+        veri = urun(["su, [kivi](http://kotu.site), <b>tuz</b>"]) | {"besinler": {"Kalori": "539 kcal", "Protein": "6,3 g"}}
+        ekran = self.kontrol_et(self.ac(), NUTELLA, veri)
+        self.assertEqual((len(ekran.error), len(ekran.success)), (1, 0))
+        self.assertEqual([m.value for m in ekran.metric[:2]], ["539 kcal", "6,3 g"])
+        self.assertEqual(len(ekran.metric), 8)
+        self.assertFalse([m.value for m in ekran.markdown if "](http" in m.value or "<b>" in m.value])
+        self.assertEqual(depo.oku("gecmis:" + NUTELLA)["ad"], "Test Urunu")
+
+    def test_icerik_degisti_uyarisi(self):
+        self.profil_yaz()
+        ekran = self.kontrol_et(self.ac(), NUTELLA, urun(["su, şeker"]))
+        self.assertEqual(len(ekran.warning), 0)
+        self.assertEqual(len(self.kontrol_et(ekran, NUTELLA, urun(["su, şeker, tuz"])).warning), 1)
+
+    def test_kamera_okuyunca_kontrol_baslar_acilinca_eski_sonuc_silinir(self):
+        self.profil_yaz()
+        ekran = self.ac()
+        with patch("logic.urun_getir", return_value=urun(["su, şeker"])):
+            self.kamera = SimpleNamespace(barkod=NUTELLA, acildi=None)
+            self.assertEqual(len(ekran.run().success), 1)
+            self.kamera = SimpleNamespace(barkod=None, acildi=None)
+            self.assertEqual(len(ekran.run().success), 1)
+            self.kamera = SimpleNamespace(barkod=None, acildi=True)
+            self.assertEqual(len(ekran.run().success), 0)
+        self.assertFalse(ekran.exception)
+
+    def test_hatali_barkod_gecmise_yazilmaz(self):
+        self.profil_yaz()
+        ekran = self.kontrol_et(self.ac(), "3017620422004", urun(["su"]))
+        self.assertIn("Barkod hatalı", ekran.info[0].value)
+        self.assertEqual(depo.listele("gecmis:"), [])
+
+    def test_gecmis_ve_favori(self):
+        self.assertEqual(len(self.ac("gecmis").info), 1)
+        logic.gecmise_ekle(NUTELLA, urun(["su"]))
+        logic.gecmise_ekle("5449000000996", urun(["su"]))
+        ekran = self.ac("gecmis")
+        ekran.button(key="gecmis:" + NUTELLA).click().run()
+        self.assertTrue(depo.oku("favori:" + NUTELLA))
+        ekran.toggle[0].set_value(True).run()
+        self.assertEqual([b.key for b in ekran.button if b.key.startswith("kontrol:")], ["kontrol:" + NUTELLA])
+
+
+class UrunSayfasiTestleri(GeciciDepo):
+    def test_besin_degerleri(self):
+        ham = {
+            "energy-kcal_100g": 539, "proteins_100g": "6.3", "fat_100g": 30.94, "fiber_100g": 0,
+            "sugars_100g": 24.7, "sugars_modifier": "~",  # API tahmini
+            "salt_100g": 250, "carbohydrates_100g": None,  # imkansiz ve eksik
+        }
+        self.assertEqual(logic._besinleri_al(ham), {"Kalori": "539 kcal", "Protein": "6,3 g", "Yağ": "30,9 g", "Lif": "0 g"})
+
+    def test_icindekiler_isaretlenir(self):
+        metin = "Şeker, _süt_ tozu (%5), kivi."
+        parcalar = logic.isaretle(metin, ["süt", "kivi"])
+        self.assertEqual("".join(p for p, _ in parcalar), metin)
+        self.assertEqual([p.strip() for p, var in parcalar if var], ["_süt_ tozu", "kivi"])
+        self.assertFalse(any(var for _, var in logic.isaretle(metin, [])))
+
+    def test_icerik_degisince_haber_verir(self):
+        self.assertFalse(logic.gecmise_ekle(NUTELLA, urun(["su, şeker"], alerjenler=["en:milk", "en:nuts"])))
+        # Yazim ve siralama farki degisiklik sayilmaz.
+        self.assertFalse(logic.gecmise_ekle(NUTELLA, urun(["Su,  ŞEKER"], alerjenler=["en:nuts", "en:milk"])))
+        self.assertTrue(logic.gecmise_ekle(NUTELLA, urun(["su, şeker, fındık"], alerjenler=["en:nuts", "en:milk"])))
+        self.assertFalse(logic.gecmise_ekle(NUTELLA, urun(["su, şeker, fındık"], alerjenler=["en:nuts", "en:milk"])))
 
 
 class DepoTestleri(GeciciDepo):
+    def test_listele(self):
+        with patch("depo.time.time", side_effect=[1, 2, 3]):
+            for anahtar in ("gecmis:1", "gecmis:2", "favori:1"):
+                depo.yaz(anahtar, True)
+        self.assertEqual([k for k, _, _ in depo.listele("gecmis:")], ["gecmis:2", "gecmis:1"])
+
     def test_yaz_oku_ve_sure(self):
         self.assertIsNone(depo.oku("profil"))
         depo.yaz("profil", ["Yumurta"])
