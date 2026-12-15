@@ -15,6 +15,7 @@ streamlit run main.py
 
 - **Kamerayla tarama:** Barkod kendiliğinden okunur. Görüntü bilgisayardan çıkmaz. Kamera yalnızca `localhost` veya HTTPS adresinde çalışır.
 - **Ürün sayfası:** Fotoğraf, kalori, protein ve diğer besin değerleri, alerjenleri işaretli içindekiler listesi.
+- **"Bunun yerine" önerileri:** Alerjen bulunan ürün için aynı türden, kayıtlarında alerjeniniz görünmeyen en fazla 5 ürün, içindekileriyle. Arama servisine alerjenleriniz gönderilmez.
 - **Geçmiş ve favoriler:** Baktığınız ürünler listelenir, yeniden kontrol edilebilir. İçindekiler bilgisi değişmişse uyarı çıkar.
 - **Profil:** Ad ve alerjenler yalnızca bu bilgisayarda saklanır.
 
@@ -26,7 +27,7 @@ Birden fazla alerjen varsa en kötü sonuç gösterilir.
 | --- | --- |
 | ⛔ Alerjen bulundu | Alerjen etiketinde veya içindekiler listesinde var |
 | ⚠️ Riskli | Eser miktarda bulunabilir |
-| ❔ Kontrol edilemedi | İçindekiler bilgisi yok, okunamadı veya alerjen listemizde değil |
+| ❔ Kontrol edilemedi | İçindekiler bilgisi yok, okunamadı, ürün adıyla çelişiyor veya alerjen listemizde değil |
 | ✅ Eşleşme bulunamadı | İçindekiler okundu, alerjen görülmedi |
 
 Barkod hatalıysa, ürün kayıtlı değilse veya bağlantı yoksa bunlar ayrı mesajlarla bildirilir.

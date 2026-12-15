@@ -55,7 +55,7 @@
       "ad": "Sert kabuklu yemişler (fındık, ceviz, badem, Antep fıstığı, kaju)",
       "etiket": "nuts",
       "kelimeler": ["findi[kg]", "badem", "ceviz", "kaju", "(?<!yer )fisti[kg]", "pikan", "makademya", "macadamia", "kuru ?yemis", "sert kabuklu", "pralin", "gianduja", "marzipan", "nuts?\\b", "hazelnut", "almond", "walnut", "cashew", "pistachio", "pecan"],
-      "haric": ["hindistan cevizi", "muskat cevizi", "kucuk hindistan"]
+      "haric": ["hindistan ceviz", "muskat ceviz", "kucuk hindistan"]
     },
     {
       "id": "kereviz",
@@ -100,5 +100,5 @@
       "haric": []
     }
   ],
-  "bilinen_kelimeler": ["su\\b", "suyu", "seker", "tuz", "yag", "aycicek", "palm", "misir", "nisasta", "kakao", "cikolata", "surub", "glikoz", "glukoz", "fruktoz", "dekstroz", "aroma(?:si|lar)", "renklendirici", "emulgator", "lesitin", "asitlik", "duzenleyici", "koruyucu", "kabartici", "kivam", "antioksidan", "tatlandirici", "stabilizator", "mineralli", "karbon", "vitamini", "maya", "sirke", "salca", "domates", "biber", "sogan", "sarimsak", "baharat", "patates", "pirinc", "nohut", "mercimek", "fasulye", "elma", "portakal", "limon", "meyve", "sebze", "konsantre", "dana", "tavuk", "hindi", "et\\b", "eti\\b", "kahve", "cay\\b", "bal\\b", "zeytin", "tozu", "icerir", "water", "sugar", "salt\\b", "oil", "starch", "syrup", "cocoa", "chocolate", "flavou?r", "colou?r", "emulsifier", "acidity", "regulator", "preservative", "sweetener", "thickener", "stabili[sz]er", "antioxidant", "raising agent", "yeast", "vinegar", "tomato", "pepper", "onion", "garlic", "spice", "potato", "rice", "corn", "apple", "orange", "lemon", "fruit", "vegetable", "juice", "concentrate", "beef", "chicken", "coffee", "tea\\b", "honey", "powder", "carbonated"]
+  "bilinen_kelimeler": ["su\\b", "suyu", "seker", "tuz", "yag", "aycicek", "palm", "misir", "nisasta", "kakao", "cikolata", "surub", "glikoz", "glukoz", "fruktoz", "dekstroz", "aroma(?:si|lar)", "renklendirici", "emulgator", "lesitin", "asitlik", "duzenleyici", "koruyucu", "kabartici", "kivam", "antioksidan", "tatlandirici", "stabilizator", "mineralli", "karbon", "vitamini", "maya", "sirke", "salca", "domates", "biber", "sogan", "sarimsak", "baharat", "patates", "pirinc", "nohut", "mercimek", "fasulye", "elma", "portakal", "limon", "meyve", "sebze", "konsantre", "dana", "tavuk", "hindi", "et\\b", "eti\\b", "kahve", "cay\\b", "bal\\b", "bali\\b", "zeytin", "tozu", "icerir", "water", "sugar", "salt\\b", "oil", "starch", "syrup", "cocoa", "chocolate", "flavou?r", "colou?r", "emulsifier", "acidity", "regulator", "preservative", "sweetener", "thickener", "stabili[sz]er", "antioxidant", "raising agent", "yeast", "vinegar", "tomato", "pepper", "onion", "garlic", "spice", "potato", "rice", "corn", "apple", "orange", "lemon", "fruit", "vegetable", "juice", "concentrate", "beef", "chicken", "coffee", "tea\\b", "honey", "powder", "carbonated"]
 }

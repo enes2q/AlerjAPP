@@ -25,6 +25,7 @@ def urun(metinler=None, maddeler=None, alerjenler=None, eser_miktar=None):
         "maddeler": maddeler or [],
         "alerjenler": alerjenler or [],
         "eser_miktar": eser_miktar or [],
+        "kategoriler": [],
         "resim": "",
         "besinler": {},
     }
@@ -118,6 +119,21 @@ class AnalizTestleri(unittest.TestCase):
         self.assertEqual(self.analiz(urun(["su, şeker"]), "kivi"), "BILINMIYOR")
         self.assertEqual(self.analiz(urun(["su, şeker"]), "süt kivi"), "BILINMIYOR")
 
+    def test_yanlis_girilmis_kisa_listeye_guvenli_denmez(self):
+        # Gercek kayitlar: findikli kremada besin tablosu, biskuvide tek kelime yaziyor.
+        krema = urun(["yag doymus trans yag karbonhidrat protéines"]) | {"ad": "Peripella Kakaolu Fındıklı Krema"}
+        self.assertEqual(self.analiz(krema, "fındık"), "BILINMIYOR")
+        self.assertEqual(self.analiz(urun(["Sũ"]) | {"ad": "Mc vitie's"}, "süt"), "BILINMIYOR")
+        self.assertEqual(self.analiz(urun(["Süzme çiçek balı"]) | {"ad": "Yayla Çiçek Balı"}, "süt"), "YESIL")
+
+    def test_adinda_gecen_alerjene_guvenli_denmez(self):
+        for ad, alerjen, beklenen in [
+            ("Fındıklı Gofret", "fındık", "BILINMIYOR"), ("Glutensiz Bisküvi", "gluten", "YESIL"),
+            ("Hindistan Cevizli Bar", "fındık", "YESIL"), ("Çilekli Bar", "fındık", "YESIL"),
+        ]:
+            with self.subTest(ad=ad):
+                self.assertEqual(self.analiz(urun(["su, şeker, tuz"]) | {"ad": ad}, alerjen), beklenen)
+
     def test_cevrilemeyen_etiket_varsa_guvenli_denmez(self):
         self.assertEqual(self.analiz(urun(["su, şeker"], alerjenler=["es:lacteos"]), "süt"), "BILINMIYOR")
 
@@ -169,7 +185,7 @@ class ApiTestleri(GeciciDepo):
         for c in (self.cevap(404), self.cevap(veri={"status": 0})):
             with patch("logic.requests.get", return_value=c):
                 self.assertIsNone(logic.urun_getir(NUTELLA))
-        self.assertIsNone(depo.oku("urun2:" + NUTELLA))
+        self.assertIsNone(depo.oku("urun3:" + NUTELLA))
 
     def test_baglanti_ve_sunucu_hatasi(self):
         for ayar in ({"side_effect": requests.ConnectionError}, {"return_value": self.cevap(429)},
@@ -249,6 +265,26 @@ class ArayuzTestleri(GeciciDepo):
         self.assertFalse([m.value for m in ekran.markdown if "](http" in m.value or "<b>" in m.value])
         self.assertEqual(depo.oku("gecmis:" + NUTELLA)["ad"], "Test Urunu")
 
+    def test_oneriler_yalnizca_riskli_urunde_gosterilir(self):
+        self.profil_yaz(diger="kivi")
+        oneri = urun(["su, şeker, tuz"]) | {"ad": "Sütsüz Gofret", "barkod": "2", "besinler": {"Protein": "7 g"}}
+        with patch("logic.oneriler", return_value=[oneri, oneri | {"ad": "İkinci"}]) as ara:
+            ekran = self.kontrol_et(self.ac(), NUTELLA, urun(["su, süt tozu"]))
+            yazilar = " ".join(m.value for m in [*ekran.markdown, *ekran.caption])
+            for beklenen in ("Sütsüz Gofret", "İkinci", "su, şeker, tuz", "Protein 7 g", "kivi"):
+                self.assertIn(beklenen, yazilar)
+            ara.reset_mock()
+            self.profil_yaz()
+            self.kontrol_et(self.ac(), NUTELLA, urun(["su, şeker"]))
+            ara.assert_not_called()
+
+    def test_oneri_hatasi_sonucu_bozmaz(self):
+        self.profil_yaz()
+        with patch("logic.oneriler", side_effect=logic.BaglantiHatasi):
+            ekran = self.kontrol_et(self.ac(), NUTELLA, urun(["su, süt tozu"]))
+        self.assertEqual(len(ekran.error), 1)
+        self.assertIn("şu an yüklenemedi", " ".join(c.value for c in ekran.caption))
+
     def test_icerik_degisti_uyarisi(self):
         self.profil_yaz()
         ekran = self.kontrol_et(self.ac(), NUTELLA, urun(["su, şeker"]))
@@ -306,6 +342,64 @@ class UrunSayfasiTestleri(GeciciDepo):
         self.assertFalse(logic.gecmise_ekle(NUTELLA, urun(["Su,  ŞEKER"], alerjenler=["en:nuts", "en:milk"])))
         self.assertTrue(logic.gecmise_ekle(NUTELLA, urun(["su, şeker, fındık"], alerjenler=["en:nuts", "en:milk"])))
         self.assertFalse(logic.gecmise_ekle(NUTELLA, urun(["su, şeker, fındık"], alerjenler=["en:nuts", "en:milk"])))
+
+
+class OneriTestleri(GeciciDepo):
+    KAYNAK = urun(["şeker, süt tozu"]) | {"kategoriler": ["en:snacks", "en:bars", "en:wafers", "tr:gofret"]}
+
+    def cevap(self, *hitler):
+        return Mock(raise_for_status=Mock(), json=Mock(return_value={"hits": list(hitler)}))
+
+    def hit(self, kod, ad, metin="şeker, su, tuz", kategoriler=("en:snacks", "en:bars", "en:wafers"), **ek):
+        return {"code": kod, "product_name": ad, "ingredients_text": metin, "categories": list(kategoriler)} | ek
+
+    def oner(self, hitler, *alerjiler, kaynak=None):
+        with patch("logic.requests.get", return_value=self.cevap(*hitler)) as self.istek:
+            return [o["ad"] for o in logic.oneriler("1", kaynak or self.KAYNAK, list(alerjiler))]
+
+    def test_yalnizca_uygun_urunler_onerilir(self):
+        adlar = self.oner([
+            self.hit("1", "Aynı ürün"),
+            self.hit("2", "Sütlü metin", "şeker, süt tozu, tuz"),
+            self.hit("3", "Etiketli", allergens=["en:milk"]),
+            self.hit("4", "Eserli", traces=["en:milk"]),
+            self.hit("5", "Süt kreması"),
+            self.hit("6", "Kısa liste", "şeker, su"),
+            self.hit("7", "Okunamayan", "azúcar, leche, sal"),
+            self.hit("8", "Uygun"),
+        ], "süt")
+        self.assertEqual(adlar, ["Uygun"])
+
+    def test_en_benzer_once_tekrar_ve_uzak_turler_elenir(self):
+        adlar = self.oner([
+            self.hit("2", "Uzak", kategoriler=["en:meals"]),
+            self.hit("3", "Yarı benzer", kategoriler=["en:snacks"]),
+            self.hit("4", "Benzer"),
+            self.hit("5", "Popüler", unique_scans_n=50),
+            self.hit("6", "BENZER"),
+        ], "süt")
+        self.assertEqual(adlar, ["Popüler", "Benzer", "Yarı benzer"])
+
+    def test_en_fazla_bes_oneri(self):
+        self.assertEqual(len(self.oner([self.hit(str(i), f"Ürün {i}") for i in range(2, 12)], "süt")), 5)
+
+    def test_listede_olmayan_alerjen(self):
+        hitler = [self.hit("2", "Kivili", "şeker, kivi, tuz"), self.hit("3", "Sade")]
+        self.assertEqual(self.oner(hitler, "kivi"), ["Sade"])
+
+    def test_alerjen_sunucuya_gonderilmez_ve_kayit_kullanilir(self):
+        self.oner([self.hit("2", "A")], "süt")
+        istek = str(self.istek.call_args)
+        self.assertIn("en:wafers", istek)
+        self.assertNotIn("milk", istek)
+        self.oner([], "gluten")
+        self.istek.assert_not_called()
+
+    def test_turu_bilinmeyen_urun_ve_baglanti_hatasi(self):
+        self.assertEqual(self.oner([self.hit("2", "A")], "süt", kaynak=urun(["süt"])), [])
+        self.istek.assert_not_called()
+        with patch("logic.requests.get", side_effect=requests.ConnectionError), self.assertRaises(logic.BaglantiHatasi):
+            logic.oneriler("1", self.KAYNAK, ["süt"])
 
 
 class DepoTestleri(GeciciDepo):

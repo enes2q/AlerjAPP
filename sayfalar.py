@@ -154,6 +154,9 @@ def sonucu_goster(barkod, alerjiler):
             st.markdown(f"{KUTULAR[b['durum']][1]} **{duz_metin(b['alerjen'])}**: {duz_metin(b['aciklama'])}")
         favori_dugmesi(barkod, "urun")
 
+    # Arama birkac saniye surebilir: yerini ayirip en son dolduruyoruz ki sayfanin kalani beklemesin.
+    oneri_yeri = st.container()
+
     st.subheader("Besin değerleri", anchor=False)
     if urun["besinler"]:
         st.caption("100 g veya 100 ml için")
@@ -172,6 +175,38 @@ def sonucu_goster(barkod, alerjiler):
         ))
     else:
         st.caption("Bu ürün için içindekiler listesi girilmemiş.")
+
+    if sonuc["durum"] in ("KIRMIZI", "TURUNCU"):
+        with oneri_yeri:
+            onerileri_goster(barkod, urun, alerjiler)
+
+
+def onerileri_goster(barkod, urun, alerjiler):
+    st.subheader("Bunun yerine", anchor=False)
+    try:
+        with st.spinner("Benzer ürünler aranıyor..."):
+            bulunan = logic.oneriler(barkod, urun, alerjiler)
+    except logic.BaglantiHatasi:
+        st.caption("Öneriler şu an yüklenemedi.")
+        return
+    if not bulunan:
+        st.caption("Size uygun benzer bir ürün bulamadık.")
+        return
+    uyari = "Kayıtlarında alerjenleriniz görünmeyen benzer ürünler. Almadan önce paketi okuyun."
+    diger = logic.alerjileri_coz(alerjiler)[1]
+    if diger:
+        uyari += f" Şunları mutlaka paketten kontrol edin: {', '.join(diger)}."
+    st.caption(duz_metin(uyari))
+    for o in bulunan:
+        with st.container(border=True):
+            foto, bilgi = st.columns([1, 4], gap="medium")
+            if o["resim"]:
+                foto.image(o["resim"], width="stretch")
+            besinler = [f"{ad} {o['besinler'][ad]}" for ad in ("Kalori", "Protein", "Şeker") if ad in o["besinler"]]
+            bilgi.markdown(f"**{duz_metin(o['ad'])}**  \n{duz_metin(o['marka'])}")
+            if besinler:
+                bilgi.caption(f"100 g/ml: {' · '.join(besinler)}")
+            bilgi.markdown(f"**İçindekiler:** {duz_metin(o['metinler'][0].replace('_', ''))}")
 
 
 # --- Gecmis ---
