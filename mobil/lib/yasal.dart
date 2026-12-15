@@ -27,12 +27,13 @@ Bunların hepsi YALNIZCA telefonunda, uygulamanın kendi özel alanında saklan�
 3. Kamera
 Kamera yalnızca barkod okumak için, uygulama açıkken kullanılır. Görüntü kaydedilmez, saklanmaz, hiçbir yere gönderilmez.
 
-4. İnternete ne gider?
-Bir ürünü kontrol ettiğinde yalnızca barkod numarası Open Food Facts'e (Fransa merkezli, kâr amacı gütmeyen açık gıda veritabanı) gönderilir ve ürün resmi onun sunucularından yüklenir. Profilin, alerjilerin ve adın hiçbir isteğe eklenmez. Her internet bağlantısında olduğu gibi IP adresin Open Food Facts sunucularınca görülebilir; bu konuda Open Food Facts'in gizlilik politikası geçerlidir: https://world.openfoodfacts.org/privacy
-Reklam, analiz, çökme raporu ya da takip aracı kullanılmaz.
+4. İnternete ne gider, kime?
+• Open Food Facts: Bir ürünü kontrol ettiğinde yalnızca barkod numarası Open Food Facts'e (Fransa merkezli, kâr amacı gütmeyen açık gıda veritabanı) gönderilir ve ürün resmi onun sunucularından yüklenir. Profilin, alerjilerin ve adın hiçbir isteğe eklenmez. Her internet bağlantısında olduğu gibi IP adresin bu sunucularca görülebilir; Open Food Facts'in gizlilik politikası geçerlidir: https://world.openfoodfacts.org/privacy
+• Google ML Kit: Barkodu, telefonun içinde çalışan Google ML Kit kütüphanesi okur; kamera görüntüsü Google'a gönderilmez. Ancak bu kütüphane, kendi çalışmasını izlemek için teknik tanılama verilerini (cihaz modeli ve Android sürümü, uygulama sürümü, kişiyi tanımlamaya yönelik olmayan kuruluma özgü bir kimlik, hız ve hata ölçümleri) şifreli olarak Google'a gönderir. Bu veriler alerjilerini, adını ya da okuttuğun ürünü içermez. Ayrıntı: https://developers.google.com/ml-kit/android-data-disclosure
+Bu sunucular yurt dışındadır. Bunların dışında reklam, analiz, çökme raporu ya da takip aracı kullanılmaz.
 
 5. Amaç ve hukuki sebep
-Verilerin yalnızca okuttuğun ürünlerin alerjenlerini kontrol etmek için işlenir. Alerji bilgin (sağlık verisi) için hukuki sebep, uygulamanın ilk açılışında ayrıca verdiğin açık rızadır (KVKK md. 6).
+Verilerin yalnızca okuttuğun ürünlerin alerjenlerini kontrol etmek için işlenir. Alerji bilgin (sağlık verisi) için hukuki sebep, uygulamanın ilk açılışında ayrıca verdiğin açık rızadır (KVKK md. 6). Barkodun Open Food Facts'e gönderilmesi, istediğin kontrolün yapılabilmesi için zorunludur.
 
 6. Saklama süresi
 Veriler sen silene kadar telefonunda kalır. Ürün bilgileri bir hafta sonra yenilenir; geçmişte en çok 50 ürün tutulur.
@@ -65,12 +66,13 @@ All of this is stored ONLY on your phone, in the app's private storage. We have 
 3. Camera
 The camera is used only to read barcodes while the app is open. Images are not recorded, stored or sent anywhere.
 
-4. What goes over the internet?
-When you check a product, only the barcode number is sent to Open Food Facts (a non-profit open food database based in France), and the product photo is loaded from its servers. Your profile, allergies and name are never included in any request. As with any internet connection, your IP address may be visible to Open Food Facts servers; their privacy policy applies: https://world.openfoodfacts.org/privacy
-No advertising, analytics, crash reporting or tracking tools are used.
+4. What goes over the internet, and to whom?
+• Open Food Facts: When you check a product, only the barcode number is sent to Open Food Facts (a non-profit open food database based in France), and the product photo is loaded from its servers. Your profile, allergies and name are never included in any request. As with any internet connection, your IP address may be visible to these servers; Open Food Facts' privacy policy applies: https://world.openfoodfacts.org/privacy
+• Google ML Kit: Barcodes are read on your phone by Google's ML Kit library; camera images are not sent to Google. However, the library sends technical diagnostic data (device model and Android version, app version, a per-installation identifier not intended to identify you, speed and error metrics) to Google over an encrypted connection to monitor its own operation. This data does not include your allergies, your name or the products you scan. Details: https://developers.google.com/ml-kit/android-data-disclosure
+These servers are outside Turkey. Apart from this, no advertising, analytics, crash reporting or tracking tools are used.
 
 5. Purpose and legal basis
-Your data is processed only to check the products you scan against your allergens. For allergy (health) data the legal basis is the explicit consent you give separately when you first open the app.
+Your data is processed only to check the products you scan against your allergens. For allergy (health) data the legal basis is the explicit consent you give separately when you first open the app. Sending the barcode to Open Food Facts is necessary to perform the check you ask for.
 
 6. Retention
 Data stays on your phone until you delete it. Product information is refreshed after a week; history keeps at most 50 products.

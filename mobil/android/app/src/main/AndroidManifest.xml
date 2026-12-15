@@ -4,10 +4,18 @@
     <!-- Barkod okumak için; mobile_scanner da ekliyor, açık olsun diye burada. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Yedekleme kapalı: profil sağlık verisidir, buluta ya da başka cihaza gitmesin.
+         Açık metin (http) trafiği kapalı. Geri hareketi Android 13+ öngörülü geri ile. -->
     <application
         android:label="AlerjApp"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/veri_aktarim_kurallari"
+        android:usesCleartextTraffic="false"
+        android:supportsRtl="true"
+        android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -45,6 +53,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Open Food Facts bağlantılarını tarayıcıda açmak için (url_launcher). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 </manifest>
