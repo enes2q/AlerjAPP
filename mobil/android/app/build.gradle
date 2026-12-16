@@ -1,0 +1,67 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+// Yayın imzası: android/key.properties (git'e girmez). Yoksa yerel deneme için debug imzası kullanılır.
+def anahtarDosyasi = rootProject.file("key.properties")
+def anahtar = new Properties()
+if (anahtarDosyasi.exists()) {
+    anahtarDosyasi.withInputStream { anahtar.load(it) }
+}
+
+android {
+    namespace = "com.alerjapp.alerjapp"
+    compileSdk = 36 // mobile_scanner 6.0.11 SDK 36 istiyor
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        // Play Store'a ilk yüklemeden sonra değiştirilemez.
+        applicationId = "com.alerjapp.alerjapp"
+        minSdk = 23 // androidx.camera 1.5 (mobile_scanner) en az 23 istiyor
+        targetSdk = 36 // Play: 31 Ağustos 2026'dan sonra yeni uygulamalar Android 16 hedeflemeli
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    signingConfigs {
+        if (anahtarDosyasi.exists()) {
+            yayin {
+                keyAlias = anahtar["keyAlias"]
+                keyPassword = anahtar["keyPassword"]
+                storeFile = file(anahtar["storeFile"])
+                storePassword = anahtar["storePassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = anahtarDosyasi.exists() ? signingConfigs.yayin : signingConfigs.debug
+        }
+    }
+}
+
+// Play'e test anahtarıyla imzalı paket gitmesin: anahtar yoksa AAB derlemesi durur.
+// Telefonda denemek için APK (debug imzalı) etkilenmez.
+gradle.taskGraph.whenReady { graph ->
+    if (!anahtarDosyasi.exists() && graph.allTasks.any { it.name == "bundleRelease" }) {
+        throw new GradleException("android/key.properties yok: Play paketi (AAB) yayın anahtarı olmadan derlenmez. " +
+                "Bkz. docs/yayin/play-store-rehberi.md, bölüm 2.")
+    }
+}
+
+flutter {
+    source = "../.."
+}

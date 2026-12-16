@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ikon_zemini">#FAF8F3</color>
+    <!-- Açılış ekranı zemini; koyu modda values-night/renkler.xml. -->
+    <color name="acilis_zemini">#FAF8F3</color>
+</resources>

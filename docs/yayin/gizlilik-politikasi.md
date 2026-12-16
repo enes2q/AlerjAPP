@@ -1,0 +1,77 @@
+<!-- Bu dosya mobil/lib/yasal.dart metninden üretildi; uygulama içindeki metinle aynı kalmalı. -->
+
+# Gizlilik Politikası ve KVKK Aydınlatma Metni
+Son güncelleme: 16.12.2026
+
+Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca AlerjApp'in kişisel verilerini nasıl işlediğini anlatır.
+
+## 1. Veri sorumlusu
+AlerjApp'i birlikte geliştiren Mert Can Yıldırım ve Enes Küçükşahin. E-posta: alerjapp@outlook.com
+
+## 2. Hangi veriler, nerede?
+- Profilin: isteğe bağlı adın ve seçtiğin alerjenler. Alerji bilgisi KVKK'ya göre özel nitelikli kişisel veridir (sağlık verisi).
+- Tarama geçmişin: okuttuğun ürünlerin barkodu ve ürün bilgisi.
+- Ayarların ve onay kaydın.
+Bunların hepsi YALNIZCA telefonunda, uygulamanın kendi özel alanında saklanır. Sunucumuz yoktur; bu verileri biz göremeyiz, toplamayız, kimseyle paylaşmayız. Android yedeklemesi bu uygulama için kapalıdır.
+
+## 3. Kamera
+Kamera yalnızca barkod okumak için, uygulama açıkken kullanılır. Görüntü kaydedilmez, saklanmaz, hiçbir yere gönderilmez.
+
+## 4. İnternete ne gider, kime?
+- Open Food Facts: Bir ürünü kontrol ettiğinde yalnızca barkod numarası Open Food Facts'e (Fransa merkezli, kâr amacı gütmeyen açık gıda veritabanı) gönderilir ve ürün resmi onun sunucularından yüklenir. Profilin, alerjilerin ve adın hiçbir isteğe eklenmez. Her internet bağlantısında olduğu gibi IP adresin bu sunucularca görülebilir; Open Food Facts'in gizlilik politikası geçerlidir: https://world.openfoodfacts.org/privacy
+- Google ML Kit: Barkodu, telefonun içinde çalışan Google ML Kit kütüphanesi okur; kamera görüntüsü Google'a gönderilmez. Ancak bu kütüphane, kendi çalışmasını izlemek için teknik tanılama verilerini (cihaz modeli ve Android sürümü, uygulama sürümü, kişiyi tanımlamaya yönelik olmayan kuruluma özgü bir kimlik, hız ve hata ölçümleri) şifreli olarak Google'a gönderir. Bu veriler alerjilerini, adını ya da okuttuğun ürünü içermez. Ayrıntı: https://developers.google.com/ml-kit/android-data-disclosure
+Bu sunucular yurt dışındadır. Bunların dışında reklam, analiz, çökme raporu ya da takip aracı kullanılmaz.
+
+## 5. Amaç ve hukuki sebep
+Verilerin yalnızca okuttuğun ürünlerin alerjenlerini kontrol etmek için işlenir. Alerji bilgin (sağlık verisi) için hukuki sebep, uygulamanın ilk açılışında ayrıca verdiğin açık rızadır (KVKK md. 6). Barkodun Open Food Facts'e gönderilmesi, istediğin kontrolün yapılabilmesi için zorunludur.
+
+## 6. Saklama süresi
+Veriler sen silene kadar telefonunda kalır. Ürün bilgileri bir hafta sonra yenilenir; geçmişte en çok 50 ürün tutulur.
+
+## 7. Hakların (KVKK md. 11)
+Verilerin zaten senin elinde: profilini istediğin an düzenleyebilir, geçmişi silebilir, Ayarlar > Tüm verilerimi sil ile ya da uygulamayı kaldırarak her şeyi silebilirsin. Açık rızanı geri almak için verilerini silmen yeterlidir. Soruların için: alerjapp@outlook.com
+
+## 8. Çocuklar
+AlerjApp 13 yaşından küçük çocuklara yönelik değildir. Çocuğun için kullanıyorsan profili sen oluştur ve sen yönet.
+
+## 9. Değişiklikler
+Bu metin değişirse uygulama yeni metni gösterir ve onayını yeniden ister.
+
+---
+
+# Privacy Policy
+Last updated: 16.12.2026
+
+This notice explains how AlerjApp handles personal data, including under Turkey's Personal Data Protection Law No. 6698 (KVKK).
+
+## 1. Data controller
+Mert Can Yıldırım and Enes Küçükşahin, who develop AlerjApp together. Email: alerjapp@outlook.com
+
+## 2. What data, and where?
+- Your profile: your optional name and the allergens you select. Allergy information is a special category of personal data (health data).
+- Your scan history: barcodes and product information of products you scanned.
+- Your settings and consent record.
+All of this is stored ONLY on your phone, in the app's private storage. We have no server; we cannot see, collect or share this data. Android backup is disabled for this app.
+
+## 3. Camera
+The camera is used only to read barcodes while the app is open. Images are not recorded, stored or sent anywhere.
+
+## 4. What goes over the internet, and to whom?
+- Open Food Facts: When you check a product, only the barcode number is sent to Open Food Facts (a non-profit open food database based in France), and the product photo is loaded from its servers. Your profile, allergies and name are never included in any request. As with any internet connection, your IP address may be visible to these servers; Open Food Facts' privacy policy applies: https://world.openfoodfacts.org/privacy
+- Google ML Kit: Barcodes are read on your phone by Google's ML Kit library; camera images are not sent to Google. However, the library sends technical diagnostic data (device model and Android version, app version, a per-installation identifier not intended to identify you, speed and error metrics) to Google over an encrypted connection to monitor its own operation. This data does not include your allergies, your name or the products you scan. Details: https://developers.google.com/ml-kit/android-data-disclosure
+These servers are outside Turkey. Apart from this, no advertising, analytics, crash reporting or tracking tools are used.
+
+## 5. Purpose and legal basis
+Your data is processed only to check the products you scan against your allergens. For allergy (health) data the legal basis is the explicit consent you give separately when you first open the app. Sending the barcode to Open Food Facts is necessary to perform the check you ask for.
+
+## 6. Retention
+Data stays on your phone until you delete it. Product information is refreshed after a week; history keeps at most 50 products.
+
+## 7. Your rights
+Your data is already in your hands: edit your profile at any time, clear your history, or delete everything with Settings > Delete all my data or by uninstalling the app. Deleting your data withdraws your consent. Questions: alerjapp@outlook.com
+
+## 8. Children
+AlerjApp is not directed at children under 13. If you use it for your child, create and manage the profile yourself.
+
+## 9. Changes
+If this notice changes, the app will show the new text and ask for your consent again.
