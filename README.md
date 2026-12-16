@@ -4,6 +4,17 @@ Barkodunu bilgisayar kamerasına tuttuğunuz (veya elle yazdığınız) gıda ü
 
 > Sonuçlar tıbbi tavsiye değildir. Veritabanı eksik veya hatalı olabilir, her zaman paketin üzerindeki listeyi kontrol edin.
 
+## Ekran görüntüleri
+
+Android sürümünden ([mobil/README.md](mobil/README.md)):
+
+<p>
+  <img src="docs/yayin/gorseller/ekran-1-tara.png" width="190" alt="Barkod tarama ekranı">
+  <img src="docs/yayin/gorseller/ekran-2-kirmizi.png" width="190" alt="Alerjen bulunan ürün sonucu">
+  <img src="docs/yayin/gorseller/ekran-3-yesil.png" width="190" alt="Alerjen bulunmayan ürün sonucu">
+  <img src="docs/yayin/gorseller/ekran-4-profil.png" width="190" alt="Alerjen seçme ekranı">
+</p>
+
 ## Kurulum
 
 ```bash
