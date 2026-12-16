@@ -23,7 +23,8 @@ IconData durumIkonu(Durum d) => switch (d) {
       Durum.kirmizi => Icons.dangerous_outlined,
       Durum.turuncu => Icons.warning_amber_rounded,
       Durum.sari => Icons.help_outline,
-      Durum.yesil => Icons.check_circle_outline,
+      // Onay işareti "güvenli" der; burada yalnızca "içindekiler okundu" diyoruz.
+      Durum.yesil => Icons.content_paste_search,
     };
 
 ThemeData acikTema() => _tema(ColorScheme.fromSeed(seedColor: anaYesil, surface: kirikBeyaz)

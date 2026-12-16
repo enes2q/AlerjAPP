@@ -133,6 +133,10 @@ kullanma. Hem uygulamanın kuralı bu, hem de tıbbi iddia sayılabilir.
 **Görseller** (`docs/yayin/gorseller/`)
 - Uygulama simgesi 512×512: `play-ikon-512.png`
 - Tanıtım görseli 1024×500: `tanitim-1024x500.png`
+- Simge: yeşil kalkan içinde barkod çizgileri. Bilerek onay işareti yok, çünkü onay işareti
+  "güvenli" der. Simge ve bu iki görsel, telefondaki ikonla birlikte tek betikten üretiliyor:
+  `python docs/yayin/gorseller/uret.py docs/yayin/gorseller mobil/android/app/src/main/res`.
+  Çizimi değiştirirsen `ic_launcher_foreground.xml` dosyasını da aynı şekilde değiştir.
 - Telefon ekran görüntüleri (en az 2): `ekran-1-tara.png` … `ekran-6-koyu.png`, 1080×1920.
   Play, uzun kenarın kısa kenarın en fazla 2 katı olmasını istiyor; telefonun ham görüntüsü
   (1080×2400) bu yüzden doğrudan yüklenemiyor. Ham görüntüler `ham/` klasöründe; yeniden
