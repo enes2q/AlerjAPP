@@ -1,8 +1,10 @@
+import difflib
 import html
 import json
 import re
 import unicodedata
 from pathlib import Path
+from urllib.parse import urlparse
 
 import requests
 
@@ -28,6 +30,8 @@ KAYIT_SURESI = 7 * 24 * 60 * 60
 
 _sozluk = json.loads(Path(__file__).with_name("alerjenler.json").read_text(encoding="utf-8"))
 ALERJENLER = _sozluk["alerjenler"]
+# Profilde kutusu olmayan, elle yazilabilen besinler (domates, kivi...).
+DIGER_BESINLER = _sozluk["diger_besinler"]
 
 # (gorunen ad, API alani, birim, 100 gramda olabilecek en yuksek deger)
 BESINLER = [
@@ -51,18 +55,27 @@ class BaglantiHatasi(Exception):
 
 def _kalip(parcalar):
     # Kelime basinda ariyoruz: "nuts" "coconuts" icinde, "soy" "soyulmus" icinde bulunmasin.
-    return re.compile(r"(?<![a-z])(?:" + "|".join(parcalar) + ")") if parcalar else None
+    return re.compile(r"(?<![^\W\d_])(?:" + "|".join(parcalar) + ")") if parcalar else None
 
 
 AYRAC = re.compile(r"[,;:.()\[\]]")
-KALIPLAR = {a["id"]: (_kalip(a["kelimeler"]), _kalip(a["haric"])) for a in ALERJENLER}
-BILINEN = _kalip(_sozluk["bilinen_kelimeler"] + [k for a in ALERJENLER for k in a["kelimeler"]])
+KALIPLAR = {a["id"]: (_kalip(a["kelimeler"]), _kalip(a["haric"])) for a in ALERJENLER + DIGER_BESINLER}
+# Kendi kelimeleri yalnizca turu yazmayan yemislerdir ("kuruyemiş"); kutusu secilince hepsi aranir.
+GENEL_YEMIS = KALIPLAR["kabuklu_yemis"]
+KALIPLAR["kabuklu_yemis"] = (
+    _kalip([k for a in ALERJENLER if a["id"] == "kabuklu_yemis" or a.get("genel") for k in a["kelimeler"]]), GENEL_YEMIS[1]
+)
+BILINEN = _kalip(_sozluk["bilinen_kelimeler"] + [k for a in ALERJENLER + DIGER_BESINLER for k in a["kelimeler"]])
+# Kelimelerini bildigimiz diller. Baska dilde yazilmis bir madde alerjen olabilir, anlayamayiz.
+DILLER = {"tr", "en", "es", "fr", "de", "ar"}
+# NFKD'nin ayirmadigi harfler; Arapcada ayni kelimenin farkli yazilan son harfleri.
+HARFLER = str.maketrans({"ı": "i", "ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "ى": "ي", "ة": "ه", "ـ": ""})
 
 
 def metni_temizle(metin):
     """Kucuk harf, aksansiz, tek bosluklu metin: "_SÜT_  tozu" -> "sut tozu"."""
-    ayrik = unicodedata.normalize("NFKD", (metin or "").replace("ı", "i"))
-    sade = "".join(c for c in ayrik if not unicodedata.combining(c)).lower()
+    ayrik = unicodedata.normalize("NFKD", (metin or "").lower().translate(HARFLER))
+    sade = "".join(c for c in ayrik if not unicodedata.combining(c))
     return re.sub(r"[\s_\-]+", " ", sade).strip()
 
 
@@ -97,10 +110,19 @@ def _besinleri_al(ham):
     return besinler
 
 
+def _resim_adresi(adres):
+    """Yalnizca Open Food Facts sunucusu: kaydi herkes degistirebiliyor, IP adresi baska siteye gitmesin."""
+    try:
+        u = urlparse(adres)
+    except ValueError:
+        return ""
+    return adres if u.scheme == "https" and ("." + (u.hostname or "")).endswith(".openfoodfacts.org") else ""
+
+
 def urun_getir(barkod):
     """Urunu once yerel kayittan, yoksa API'den getirir. Urun kayitli degilse None doner."""
     # Urun sozlugune alan eklenirse bu oneki degistir ki eski kayitlar yeniden cekilsin.
-    kayit = "urun3:" + barkod
+    kayit = "urun4:" + barkod
     kayitli = depo.oku(kayit, KAYIT_SURESI)
     if kayitli:
         return kayitli
@@ -126,7 +148,6 @@ def _urun_yap(p, alerjenler, eser_miktar, kategoriler):
     marka = p.get("brands") or "Marka Yok"
     if isinstance(marka, list):
         marka = ", ".join(m.split(":", 1)[-1] for m in marka)
-    resim = p.get("image_front_url") or ""
     return {
         "ad": p.get("product_name_tr") or p.get("product_name") or "İsimsiz Ürün",
         "marka": marka,
@@ -135,14 +156,17 @@ def _urun_yap(p, alerjenler, eser_miktar, kategoriler):
         "alerjenler": alerjenler or [],
         "eser_miktar": eser_miktar or [],
         "kategoriler": kategoriler or [],
-        "resim": resim if resim.startswith("https://") else "",
+        "resim": _resim_adresi(p.get("image_front_url") or ""),
         "besinler": _besinleri_al(p.get("nutriments") or {}),
     }
 
 
 def _bul(alerjen_id, metin):
     """Alerjen metinde geciyorsa gectigi maddeyi, gecmiyorsa None doner."""
-    kalip, haric = KALIPLAR[alerjen_id]
+    return _kalip_bul(*KALIPLAR[alerjen_id], metin)
+
+
+def _kalip_bul(kalip, haric, metin):
     for parca in AYRAC.split(metin):
         sade = metni_temizle(parca)
         eslesme = kalip.search(haric.sub(lambda m: "#" * len(m[0]), sade) if haric else sade)
@@ -157,14 +181,16 @@ def alerjileri_coz(yazilanlar):
     """Profili (bilinen alerjenler, listede olmayan kelimeler) olarak ayirir."""
     bilinen, diger = {}, []
     adlar = {a["ad"]: a for a in ALERJENLER}
+    # Once belirli olanlar: "fındık" yazan yalnizca findigi secsin, butun yemisleri degil.
+    sirali = sorted(ALERJENLER, key=lambda a: a["id"] == "kabuklu_yemis") + DIGER_BESINLER
     for yazilan in yazilanlar:
         if yazilan in adlar:
             bilinen[adlar[yazilan]["id"]] = adlar[yazilan]
             continue
         for parca in re.split(r"[,;/&+]|\bve\b|\bveya\b", metni_temizle(yazilan)):
             kalan = parca
-            for a in ALERJENLER:
-                if _bul(a["id"], parca):
+            for a in sirali:
+                if _bul(a["id"], kalan if a["id"] == "kabuklu_yemis" or a in DIGER_BESINLER else parca):
                     bilinen[a["id"]] = a
                     kalan = re.sub(KALIPLAR[a["id"]][0].pattern + "[a-z]*", " ", kalan)
             # "süt kivi" yazildiysa sütü bulup kiviyi sessizce atlamayalim.
@@ -174,12 +200,30 @@ def alerjileri_coz(yazilanlar):
     return list(bilinen.values()), list(dict.fromkeys(diger))
 
 
+# Yazim onerisi icin alerjen ve besin adlarindaki kelimeler: "domates" -> "Domates".
+KELIMELER = {
+    metni_temizle(k): k
+    for a in DIGER_BESINLER + ALERJENLER
+    for k in re.findall(r"[^\W\d_]{3,}", a["ad"])
+    if _bul(a["id"], k)
+}
+
+
+def yazim_onerileri(diger):
+    """Taninmayan kelimeler icin [(yazilan, onerilen)]: "domes" -> "Domates"."""
+    return [
+        (k, KELIMELER[yakin[0]])
+        for k in dict.fromkeys(k for ifade in diger for k in ifade.split())
+        if (yakin := difflib.get_close_matches(k, KELIMELER, n=1, cutoff=0.75))
+    ]
+
+
 def isaretle(metin, alerjiler):
     """Icindekiler metnini (parca, alerjen_mi) ciftlerine boler, ekranda renklendirmek icin."""
     bilinen, diger = alerjileri_coz(alerjiler)
     kalip = _kalip([re.escape(k) for k in diger])
     return [
-        (parca, any(_bul(a["id"], parca) for a in bilinen) or bool(kalip and kalip.search(metni_temizle(parca))))
+        (parca, any(_bul(a["id"], parca) or _genel_yemis(a, parca) for a in bilinen) or bool(kalip and kalip.search(metni_temizle(parca))))
         for parca in re.split(f"({AYRAC.pattern})", metin)
         if parca
     ]
@@ -191,6 +235,11 @@ def gecmise_ekle(barkod, urun):
     eski = depo.oku("gecmis:" + barkod)
     depo.yaz("gecmis:" + barkod, {"ad": urun["ad"], "marka": urun["marka"], "icerik": icerik})
     return bool(eski) and eski["icerik"] != icerik
+
+
+def _genel_yemis(alerjen, metin):
+    """Tek tek secilen yemis icin, turu yazmayan yemis ("kuruyemiş") geciyorsa gectigi madde."""
+    return _kalip_bul(*GENEL_YEMIS, metin) if alerjen.get("genel") else None
 
 
 def _madde_say(urun):
@@ -213,6 +262,11 @@ def _madde_say(urun):
 def _okunabildi(urun):
     """Icindekiler listesini gercekten anlayabildik mi? Anlamadiysak "eslesme yok" diyemeyiz."""
     taninan, toplam = _madde_say(urun)
+    # OFF'un tanimadigi Italyanca "it:latte in polvo" sut olabilir; cogunlugu tanimak yetmez.
+    for m in urun["maddeler"]:
+        dil = re.match(r"([a-z]{2}):", m["ad"])
+        if not m["taniniyor"] and dil and dil[1] not in DILLER:
+            return False
     # Tek maddelik liste cogu zaman yanlis girilmis metindir (bisküvi icin "Sũ" gibi).
     # Urun adiyla ortak kelimesi varsa gercektir: "Çiçek Balı" icin "süzme çiçek balı".
     if toplam == 1:
@@ -240,15 +294,20 @@ def _degerlendir(urun, bilinen, diger):
 
     bulgular = []
     for a in bilinen:
+        # Tek tek secilen yemisin kendi etiketi yok, yalnizca "en:nuts" var: turu belli degil.
+        genel = "en:nuts" if a.get("genel") else None
+
         def etikette(etiketler):
-            return any(e == "en:" + a["etiket"] or _bul(a["id"], e.split(":", 1)[-1]) for e in etiketler)
+            return any(e == f"en:{a['etiket']}" or _bul(a["id"], e.split(":", 1)[-1]) for e in etiketler)
 
         kanit = next(filter(None, (_bul(a["id"], m) for m in icerik)), None)
         if kanit:
             bulgular.append({"alerjen": a["ad"], "durum": "KIRMIZI", "aciklama": f"İçindekilerde: {kanit}"})
         elif etikette(urun["alerjenler"]):
             bulgular.append({"alerjen": a["ad"], "durum": "KIRMIZI", "aciklama": "Alerjen etiketinde var"})
-        elif etikette(urun["eser_miktar"]):
+        elif genel in urun["alerjenler"] or any(_genel_yemis(a, m) for m in icerik):
+            bulgular.append({"alerjen": a["ad"], "durum": "TURUNCU", "aciklama": "Kabuklu yemiş var, sizinki olabilir"})
+        elif etikette(urun["eser_miktar"]) or genel in urun["eser_miktar"]:
             bulgular.append({"alerjen": a["ad"], "durum": "TURUNCU", "aciklama": "Eser miktarda bulunabilir"})
         elif _adinda_geciyor(a["id"], urun["ad"]):
             bulgular.append({"alerjen": a["ad"], "durum": "BILINMIYOR", "aciklama": "Ürün adında geçiyor ama içindekilerde yok, kayıt eksik olabilir"})
@@ -296,7 +355,7 @@ def analiz_et(barkod, alerjiler):
     durum = bulgular[0]["durum"]
     basliklar = {
         "KIRMIZI": "Tüketmeyin: alerjen bulundu",
-        "TURUNCU": "Riskli: eser miktarda alerjen olabilir",
+        "TURUNCU": "Riskli: alerjen olabilir",
         "BILINMIYOR": "Kontrol edilemedi",
         "YESIL": "Eşleşme bulunamadı",
     }
@@ -311,7 +370,7 @@ def analiz_et(barkod, alerjiler):
 
 def _benzerleri_ara(kategoriler):
     """Ayni turden, Turkiye'de satilan ve icindekileri girilmis urunleri getirir."""
-    kayit = "benzer:" + ",".join(kategoriler)
+    kayit = "benzer2:" + ",".join(kategoriler)
     kayitli = depo.oku(kayit, KAYIT_SURESI)
     if kayitli is not None:
         return kayitli

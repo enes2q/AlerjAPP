@@ -17,7 +17,7 @@ streamlit run main.py
 - **Ürün sayfası:** Fotoğraf, kalori, protein ve diğer besin değerleri, alerjenleri işaretli içindekiler listesi.
 - **"Bunun yerine" önerileri:** Alerjen bulunan ürün için aynı türden, kayıtlarında alerjeniniz görünmeyen en fazla 5 ürün, içindekileriyle. Arama servisine alerjenleriniz gönderilmez.
 - **Geçmiş ve favoriler:** Baktığınız ürünler listelenir, yeniden kontrol edilebilir. İçindekiler bilgisi değişmişse uyarı çıkar.
-- **Profil:** Ad ve alerjenler yalnızca bu bilgisayarda saklanır.
+- **Profil:** Ad ve alerjenler yalnızca bu bilgisayarda saklanır, istediğinizde silinir. Yemişler tek tek seçilebilir, elle yazılan alerjende yazım hatası varsa doğrusu sorulur.
 
 ## Sonuçlar
 
@@ -26,7 +26,7 @@ Birden fazla alerjen varsa en kötü sonuç gösterilir.
 | Sonuç | Anlamı |
 | --- | --- |
 | ⛔ Alerjen bulundu | Alerjen etiketinde veya içindekiler listesinde var |
-| ⚠️ Riskli | Eser miktarda bulunabilir |
+| ⚠️ Riskli | Eser miktarda bulunabilir veya türü yazmayan kabuklu yemiş var |
 | ❔ Kontrol edilemedi | İçindekiler bilgisi yok, okunamadı, ürün adıyla çelişiyor veya alerjen listemizde değil |
 | ✅ Eşleşme bulunamadı | İçindekiler okundu, alerjen görülmedi |
 
@@ -38,7 +38,7 @@ Barkod hatalıysa, ürün kayıtlı değilse veya bağlantı yoksa bunlar ayrı 
 - `sayfalar.py`: karşılama, ürün kontrolü, geçmiş ve profil sayfaları
 - `tarayici.py`, `tarayici_js/`, `static/zxing_reader.wasm`: kamerayla barkod okuma ([zxing-wasm](https://github.com/Sec-ant/zxing-wasm), lisanslar `tarayici_js/LISANSLAR.txt` içinde)
 - `logic.py`: ürün sorgulama ve alerjen eşleştirme
-- `alerjenler.json`: AB'nin 14 ana alerjeni ve Türkçe/İngilizce karşılıkları (Android sürümü de bunu kullanabilir)
+- `alerjenler.json`: AB'nin 14 ana alerjeni, tek tek yemişler ve 55 besin; 6 dilde kelimeleri. Android sürümünün listeleri `mobil/lib/alerjenler.dart` ve `sozluk.dart` içinde, birlikte güncelleyin
 - `depo.py`: profilin, geçmişin ve çekilen ürünlerin yerel kaydı (`alerjapp.db`, GitHub'a gönderilmez)
 - `tests.py`: testler
 

@@ -47,8 +47,36 @@ def profil_alanlari(on_change=None):
         key="diger",
         on_change=on_change,
         placeholder="Örn: kivi, çilek",
-        help="Virgülle ayırın. Bunlar yalnızca içindekiler metninde aranır.",
+        help="Virgülle ayırın. Tanımadığımız bir kelimeyi yalnızca aynen yazıldığı yerde bulabiliriz.",
     )
+
+
+def yazimi_duzelt(yazilan, dogrusu):
+    kayitli = profil_oku()
+    kayitli["diger"] = re.sub(
+        r"\w+", lambda m: dogrusu if logic.metni_temizle(m[0]) == yazilan else m[0], kayitli["diger"]
+    )
+    depo.yaz("profil", kayitli)
+    if "diger" in st.session_state:
+        st.session_state.diger = kayitli["diger"]
+
+
+def yazim_sorusu():
+    """Elle yazilan alerjende yazim hatasi varsa dogrusunu sorar: "domes" -> Domates."""
+    for yazilan, dogrusu in logic.yazim_onerileri(logic.alerjileri_coz([profil_oku()["diger"]])[1]):
+        if depo.oku("yazim:" + yazilan):
+            continue
+        with st.container(border=True):
+            st.write(f"Alerjenlerinize **{duz_metin(yazilan)}** yazdınız. **{dogrusu}** mi demek istediniz?")
+            evet, hayir = st.columns(2)
+            evet.button(
+                f"Evet, {dogrusu}", key="yazim_evet:" + yazilan, type="primary", width="stretch",
+                on_click=yazimi_duzelt, args=(yazilan, dogrusu),
+            )
+            hayir.button(
+                "Hayır, böyle kalsın", key="yazim_hayir:" + yazilan, width="stretch",
+                on_click=depo.yaz, args=("yazim:" + yazilan, True),
+            )
 
 
 def secilenler():
@@ -80,7 +108,22 @@ def karsilama():
 def profil():
     st.title("Profil", anchor=False)
     profil_alanlari(on_change=profili_kaydet)
+    yazim_sorusu()
+    taninmayan = logic.alerjileri_coz([profil_oku()["diger"]])[1]
+    if taninmayan:
+        st.caption(
+            f"Tanımadığımız kelimeler: {duz_metin(', '.join(taninmayan))}. Başka dillerdeki karşılığını bilmediğimiz "
+            "için bunlarda sonuç hiçbir zaman yeşil olmaz."
+        )
     st.caption("Değişiklikler hemen kaydedilir ve yalnızca bu bilgisayarda saklanır.")
+    with st.popover("Tüm verilerimi sil", icon=":material/delete:"):
+        st.write("Profiliniz, geçmişiniz ve favorileriniz bu bilgisayardan silinecek. Geri alınamaz.")
+        st.button("Evet, hepsini sil", key="hepsini_sil", type="primary", on_click=hepsini_sil)
+
+
+def hepsini_sil():
+    depo.sil("")
+    st.session_state.clear()
 
 
 # --- Kontrol ---
@@ -107,6 +150,7 @@ def kontrol():
     alerjiler = kisi["secili"] + [kisi["diger"]]
 
     st.title("Ürün kontrolü", anchor=False)
+    yazim_sorusu()
     okunan = tarayici.barkod_tara()
     with st.form("elle"):
         yazi, dugme = st.columns([3, 1], vertical_alignment="bottom")
@@ -233,6 +277,14 @@ def gecmis():
             if dugme.button("Yeniden kontrol et", key="kontrol:" + barkod, type="primary"):
                 kontrol_baslat(barkod)
                 st.switch_page(menu()[0])
+    with st.popover("Geçmişi sil", icon=":material/delete:"):
+        st.write("Baktığınız ürünler ve favorileriniz silinecek. Geri alınamaz.")
+        st.button("Evet, geçmişi sil", key="gecmisi_sil", type="primary", on_click=gecmisi_sil)
+
+
+def gecmisi_sil():
+    for onek in ("gecmis:", "favori:", "urun", "benzer"):
+        depo.sil(onek)
 
 
 def menu():

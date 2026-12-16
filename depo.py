@@ -35,3 +35,12 @@ def listele(onek):
 def yaz(anahtar, deger):
     with closing(_baglan()) as con, con:
         con.execute("REPLACE INTO kayit VALUES (?, ?, ?)", (anahtar, json.dumps(deger, ensure_ascii=False), time.time()))
+
+
+def sil(onek):
+    """Anahtari verilen onekle baslayan kayitlari kalici olarak siler, bos onek hepsini siler."""
+    with closing(_baglan()) as con:
+        with con:
+            con.execute("DELETE FROM kayit WHERE anahtar LIKE ? || '%'", (onek,))
+        # Saglik bilgisi: silinen satirlar dosyanin bos sayfalarinda da kalmasin.
+        con.execute("VACUUM")

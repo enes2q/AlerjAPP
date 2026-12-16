@@ -1,104 +1,531 @@
 {
-  "aciklama": "AB'nin 14 ana alerjeni. 'etiket' Open Food Facts alerjen etiketidir. 'kelimeler' ve 'haric' kelime basinda aranan regex parcalaridir: metin once kucuk harfe cevrilir, aksanlar silinir, '-' ve '_' bosluk yapilir. 'haric' kaliplari aramadan once metinden silinir. Metin once , ; : . ( ) [ ] isaretlerinden parcalara ayrilir, '$' parcanin sonudur. 'bilinen_kelimeler' metnin Turkce/Ingilizce okunabildigini anlamak icindir.",
+  "aciklama": "'alerjenler': AB'nin 14 ana alerjeni ve tek tek secilebilen yemisler. 'diger_besinler': kullanicinin elle yazabildigi besinler. 'etiket' Open Food Facts alerjen etiketidir. 'kelimeler' ve 'haric' kelime basinda aranan regex parcalaridir (Turkce, Ingilizce, Ispanyolca, Fransizca, Almanca, Arapca): metin once kucuk harfe cevrilir, aksanlar silinir, '-' ve '_' bosluk yapilir. 'haric' kaliplari aramadan once metinden silinir. Metin once , ; : . ( ) [ ] isaretlerinden parcalara ayrilir, '$' parcanin sonudur. 'genel': bu yemis, o alerjenin kelimelerinden biri (turu yazmayan yemis) gorulurse riskli sayilir. 'bilinen_kelimeler' metnin dilinin okunabildigini anlamak icindir.",
   "alerjenler": [
     {
       "id": "gluten",
       "ad": "Gluten (buğday, arpa, çavdar, yulaf)",
       "etiket": "gluten",
-      "kelimeler": ["gluten", "bugday", "tambugday", "un(?= ?%|$)", "irmik", "bulgur", "kuskus", "siyez", "kavuzlu", "arpa", "cavdar", "yulaf", "tritikale", "galeta", "ekmek", "makarna", "eriste", "yufka", "biskuvi", "gofret", "wheat", "wholewheat", "(?<![a-z] )flour\\b", "(?:enriched|white|plain|bread) flour", "semolina", "couscous", "spelt", "kamut", "barley", "rye\\b", "oat", "triticale", "malt(?!od|os|oz|it|ol)", "seitan", "bread", "biscuit", "cookie", "wafer"],
-      "haric": ["glutensiz", "gluten free", "gluten icermez", "arpacik", "kara bugday"]
+      "kelimeler": ["gluten", "bugday", "tambugday", "un(?= ?%|$)", "irmik", "bulgur", "kuskus", "siyez", "kavuzlu", "arpa", "cavdar", "yulaf", "tritikale", "galeta", "ekmek", "makarna", "eriste", "yufka", "biskuvi", "gofret", "wheat", "wholewheat", "(?<![^\\W\\d_] )flour\\b", "(?:enriched|white|plain|bread) flour", "semolina", "couscous", "spelt", "kamut", "barley", "rye\\b", "oat", "triticale", "malt(?!od|os|oz|it|ol)", "seitan", "bread", "biscuit", "cookie", "wafer", "trigo", "harina(?! de (?:maiz|arroz|garbanzo|soja|almendra|coco|trigo sarraceno|alforfon|patata|yuca|mandioca|castana))", "cebada", "centeno", "avena", "espelta", "semola", "cuscus", "pan\\b", "galleta", "ble\\b", "farine(?! de (?:riz|mais|sarrasin|pois|soja|amande|coco|chataigne|lupin|manioc))", "orge", "seigle", "avoine", "epeautre", "semoule", "pain\\b", "gerste", "roggen", "dinkel", "mehl", "malz(?!eme)", "brot(?!aufstrich|h)", "keks", "panier", "(?:[وفبل]?ال|[وفبل]|لل)?قمح", "(?:[وفبل]?ال|[وفبل]|لل)?دقيق(?! ?(?:ال)?(?:ذره|ارز|رز))", "(?:[وفبل]?ال|[وفبل]|لل)?طحين(?!ه)", "(?:[وفبل]?ال|[وفبل]|لل)?شعير", "(?:[وفبل]?ال|[وفبل]|لل)?شوفان", "(?:[وفبل]?ال|[وفبل]|لل)?جاودار", "(?:[وفبل]?ال|[وفبل]|لل)?سميد", "(?:[وفبل]?ال|[وفبل]|لل)?غلوتين", "(?:[وفبل]?ال|[وفبل]|لل)?جلوتين", "(?:[وفبل]?ال|[وفبل]|لل)?خبز", "(?:[وفبل]?ال|[وفبل]|لل)?بسكويت", "(?:[وفبل]?ال|[وفبل]|لل)?برغل", "(?:[وفبل]?ال|[وفبل]|لل)?كسكس", "[a-z]*weizen", "[a-z]*griess", "[a-z]*hafer"],
+      "haric": ["glutensiz", "gluten (?:free|frei)", "glutenfrei", "gluten icermez", "(?:sin|sans|without|no) gluten", "arpacik", "kara bugday", "trigo sarraceno", "ble noir", "خالي من (?:ال)?[غج]لوتين", "buchweizen", "(?:mais|reis)griess"]
     },
     {
       "id": "kabuklular",
       "ad": "Kabuklu deniz ürünleri (karides, yengeç, ıstakoz)",
       "etiket": "crustaceans",
-      "kelimeler": ["karides", "yengec", "istakoz", "kerevit", "kabuklu deniz", "deniz urun", "crustacean", "shrimp", "prawn", "crab", "lobster", "crayfish", "langoust", "krill", "shellfish", "seafood"],
+      "kelimeler": ["karides", "yengec", "istakoz", "kerevit", "kabuklu deniz", "deniz urun", "crustace", "shrimp", "prawn", "crab", "lobster", "crayfish", "langoust", "langost", "krill", "shellfish", "seafood", "gamba", "camaron", "cangrejo", "crevette", "homard", "ecrevisse", "garnele", "krabbe", "hummer", "krebs", "krustentier", "(?:[وفبل]?ال|[وفبل]|لل)?روبيان", "(?:[وفبل]?ال|[وفبل]|لل)?جمبري", "(?:[وفبل]?ال|[وفبل]|لل)?قريدس", "(?:[وفبل]?ال|[وفبل]|لل)?سلطعون", "(?:[وفبل]?ال|[وفبل]|لل)?كابوريا", "(?:[وفبل]?ال|[وفبل]|لل)?قشريات", "(?:[وفبل]?ال|[وفبل]|لل)?استاكوزا", "(?:[وفبل]?ال|[وفبل]|لل)?كركند"],
       "haric": []
     },
     {
       "id": "yumurta",
       "ad": "Yumurta",
       "etiket": "eggs",
-      "kelimeler": ["yumurta", "egg", "albumin", "albumen", "ovalbumin", "lizozim", "lysozyme", "mayonez", "mayonnaise", "e ?1105"],
-      "haric": ["eggplant"]
+      "kelimeler": ["yumurta", "egg", "albumin", "albumen", "ovalbumin", "lizozim", "lysozyme", "mayon", "e ?1105", "huevo", "yema\\b", "oeuf", "ovoproduit", "eier", "ei\\b", "eigelb", "eiklar", "eiweiss", "eipulver", "vollei", "(?:[وفبل]?ال|[وفبل]|لل)?بيض(?!اء)", "huhnerei"],
+      "haric": ["eggplant", "yumurtasiz", "egg ?free", "eggless"]
     },
     {
       "id": "balik",
       "ad": "Balık",
       "etiket": "fish",
-      "kelimeler": ["bali[kg]", "alabali[kg]", "hamsi", "ancuez", "ancuv", "somon", "uskumru", "sardal", "havyar", "surimi", "deniz urun", "fish", "anchov", "salmon", "tuna\\b", "cod\\b", "sardine", "mackerel", "herring", "trout", "caviar", "seafood"],
+      "kelimeler": ["bali[kg]", "alabali[kg]", "hamsi", "ancuez", "ancuv", "somon", "uskumru", "sardal", "havyar", "surimi", "deniz urun", "fish", "anchov", "salmon", "tuna\\b", "cod\\b", "sardin", "mackerel", "herring", "trout", "caviar", "seafood", "pescado", "anchoa", "atun\\b", "bacalao", "caballa", "arenque", "trucha", "poisson", "anchois", "saumon", "thon\\b", "cabillaud", "morue", "maquereau", "hareng", "truite", "fisch", "thunfisch", "sardelle", "lachs", "kabeljau", "makrele", "hering", "forelle", "(?:[وفبل]?ال|[وفبل]|لل)?سمك", "(?:[وفبل]?ال|[وفبل]|لل)?اسماك", "(?:[وفبل]?ال|[وفبل]|لل)?تونه", "(?:[وفبل]?ال|[وفبل]|لل)?سلمون", "(?:[وفبل]?ال|[وفبل]|لل)?سردين", "(?:[وفبل]?ال|[وفبل]|لل)?انشوجه"],
       "haric": []
     },
     {
       "id": "yer_fistigi",
       "ad": "Yer fıstığı",
       "etiket": "peanuts",
-      "kelimeler": ["yer ?fisti[kg]", "(?<!antep )(?<!sam )(?<!cam )fisti[kg]", "peanut", "groundnut", "arachid"],
-      "haric": ["arachidic"]
+      "kelimeler": ["yer ?fisti[kg]", "(?<!antep )(?<!sam )(?<!cam )fisti[kg]", "peanut", "groundnut", "arachid", "cacahu", "mani\\b", "erdnuss", "(?:[وفبل]?ال|[وفبل]|لل)?فول سوداني", "(?:[وفبل]?ال|[وفبل]|لل)?فستق سوداني", "(?:[وفبل]?ال|[وفبل]|لل)?فستق العبيد"],
+      "haric": ["arachid(?:ic|on)"]
     },
     {
       "id": "soya",
       "ad": "Soya",
       "etiket": "soybeans",
-      "kelimeler": ["soya", "soy\\b", "soybean", "tofu", "edamame", "tempeh", "miso\\b", "tamari"],
+      "kelimeler": ["soya", "soy\\b", "soybean", "soja", "tofu", "edamame", "tempeh", "miso\\b", "tamari", "(?:[وفبل]?ال|[وفبل]|لل)?صويا"],
       "haric": []
     },
     {
       "id": "sut",
       "ad": "Süt ve süt ürünleri (laktoz dahil)",
       "etiket": "milk",
-      "kelimeler": ["sut", "laktoz", "laktalbumin", "laktoglobulin", "peynir", "kasar\\b", "labne", "lor\\b", "yogur[td]", "yoghurt", "tereyag", "krema", "krem santi", "kaymak", "kefir", "ayran", "kazein", "kasein", "milk", "lactose", "lactalbumin", "lactoglobulin", "dairy", "cheese", "butter", "cream", "whey", "casein", "curd", "ghee", "mozzarella", "cheddar", "parmesan", "mascarpone"],
-      "haric": ["(?:soya|badem|yulaf|pirinc|findik|hindistan cevizi) sutu", "(?:cocoa|peanut|shea|almond) butter", "coconut (?:milk|cream)", "cream of tartar"]
+      "kelimeler": ["sut", "lakto[sz]", "laktalbumin", "laktoglobulin", "peynir", "kasar\\b", "labne", "lor\\b", "yog(?:h?u|ou)rt", "yogur", "tereyag", "krema", "krem santi", "kaymak", "kefir", "ayran", "kazein", "kasein", "milk", "lactos", "lactalbumin", "lactoglobulin", "dairy", "cheese", "butter", "cream", "whey", "casein", "curd", "ghee", "mozzarella", "cheddar", "parmesan", "mascarpone", "leche", "lacteo", "queso", "mantequilla", "nata\\b", "lait(?!ue)", "laitier", "fromage", "beurre", "cremes?\\b", "lactoserum", "babeurre", "kase", "joghurt", "(?:[وفبل]?ال|[وفبل]|لل)?حليب", "(?:[وفبل]?ال|[وفبل]|لل)?لبن(?!ان)", "(?:[وفبل]?ال|[وفبل]|لل)?جبن", "(?:[وفبل]?ال|[وفبل]|لل)?زبده", "(?:[وفبل]?ال|[وفبل]|لل)?قشده", "(?:[وفبل]?ال|[وفبل]|لل)?كازين", "(?:[وفبل]?ال|[وفبل]|لل)?لاكتوز", "(?:[وفبل]?ال|[وفبل]|لل)?البان", "[a-z]*milch", "[a-z]*molke", "[a-z]*sahne", "[a-z]*kase\\b", "[a-z]*quark", "(?:sauer|suss|schlag)?rahm", "markenbutter"],
+      "haric": ["(?:soya|badem|yulaf|pirinc|findik|hindistan cevizi) sutu", "(?:soy|almond|oat|rice|coconut|hazelnut) (?:milk|drink)", "(?:cocoa|peanut|shea|almond|nut) butter", "coconut (?:milk|cream)", "cream of tartar", "butternut", "lait d\\S* ?(?:amande|avoine|soja|coco|riz)", "leche de (?:soja|almendra|coco|avena|arroz)", "beurre de (?:cacao|cacahuete|karite)", "manteca de cacao", "(?:[وفبل]?ال|[وفبل]|لل)?حليب ?(?:ال)?(?:صويا|لوز|شوفان|جوز هند)", "(?:kokos|soja|mandel|hafer|reis)(?: ?nuss)?milch", "milchsaure", "(?:kakao|erdnuss|mandel|shea)butter"]
     },
     {
       "id": "kabuklu_yemis",
       "ad": "Sert kabuklu yemişler (fındık, ceviz, badem, Antep fıstığı, kaju)",
       "etiket": "nuts",
-      "kelimeler": ["findi[kg]", "badem", "ceviz", "kaju", "(?<!yer )fisti[kg]", "pikan", "makademya", "macadamia", "kuru ?yemis", "sert kabuklu", "pralin", "gianduja", "marzipan", "nuts?\\b", "hazelnut", "almond", "walnut", "cashew", "pistachio", "pecan"],
-      "haric": ["hindistan ceviz", "muskat ceviz", "kucuk hindistan"]
+      "kelimeler": ["nuts?\\b", "kuru ?yemis", "sert kabuklu", "pralin", "frutos (?:de cascara|secos)", "fruits? a coque", "schalenfruchte", "pikan", "pecan", "pekannuss", "makademya", "macadamia", "brezilya ceviz", "brazil nut", "paranuss", "nuss\\b", "nusse\\b", "(?:[وفبل]?ال|[وفبل]|لل)?مكسرات", "cam fisti[kg]"],
+      "haric": ["hindistan ceviz", "muskat ceviz", "kucuk hindistan", "coconut", "nuez moscada", "nuez de coco", "noix de (?:coco|muscade)", "(?:[وفبل]?ال|[وفبل]|لل)?جوز ?(?:ال)?هند", "(?:[وفبل]?ال|[وفبل]|لل)?جوزه ?(?:ال)?طيب"]
+    },
+    {
+      "id": "findik",
+      "ad": "Fındık",
+      "etiket": null,
+      "genel": "kabuklu_yemis",
+      "kelimeler": ["findi[kg]", "hazelnut", "avellana", "noisette", "haselnuss", "gianduja", "(?:[وفبل]?ال|[وفبل]|لل)?بندق"],
+      "haric": []
+    },
+    {
+      "id": "antep_fistigi",
+      "ad": "Antep fıstığı",
+      "etiket": null,
+      "genel": "kabuklu_yemis",
+      "kelimeler": ["antep ?fisti[kg]", "sam fisti[kg]", "pistachio", "pistacho", "pistache", "pistazie", "(?:[وفبل]?ال|[وفبل]|لل)?فستق(?! ?(?:ال)?(?:سوداني|عبيد))", "(?<!yer )(?<!cam )fisti[kg]"],
+      "haric": []
+    },
+    {
+      "id": "badem",
+      "ad": "Badem",
+      "etiket": null,
+      "genel": "kabuklu_yemis",
+      "kelimeler": ["badem", "acibadem", "almond", "almendra", "amande", "mandel", "marzipan", "mazapan", "massepain", "(?:[وفبل]?ال|[وفبل]|لل)?لوز"],
+      "haric": []
+    },
+    {
+      "id": "ceviz",
+      "ad": "Ceviz",
+      "etiket": null,
+      "genel": "kabuklu_yemis",
+      "kelimeler": ["ceviz", "walnut", "nuez", "nueces", "noix(?! de (?:coco|muscade|cajou|pecan|macadamia|bresil))", "walnuss", "(?:[وفبل]?ال|[وفبل]|لل)?جوز"],
+      "haric": ["hindistan ceviz", "muskat ceviz", "kucuk hindistan", "coconut", "nuez moscada", "nuez de coco", "noix de (?:coco|muscade)", "(?:[وفبل]?ال|[وفبل]|لل)?جوز ?(?:ال)?هند", "(?:[وفبل]?ال|[وفبل]|لل)?جوزه ?(?:ال)?طيب", "nuez de (?:macadamia|brasil|pecan|la india|anacardo)", "brezilya ceviz"]
+    },
+    {
+      "id": "kaju",
+      "ad": "Kaju",
+      "etiket": null,
+      "genel": "kabuklu_yemis",
+      "kelimeler": ["kaju", "cashew", "anacardo", "cajou", "(?:[وفبل]?ال|[وفبل]|لل)?كاجو", "(?:nuez|nueces) de la india", "castanha de caju"],
+      "haric": []
     },
     {
       "id": "kereviz",
       "ad": "Kereviz",
       "etiket": "celery",
-      "kelimeler": ["kereviz", "celery", "celeriac"],
+      "kelimeler": ["kereviz", "celery", "celeriac", "apio", "celeri", "sellerie", "(?:[وفبل]?ال|[وفبل]|لل)?كرفس"],
       "haric": []
     },
     {
       "id": "hardal",
       "ad": "Hardal",
       "etiket": "mustard",
-      "kelimeler": ["hardal", "mustard"],
+      "kelimeler": ["hardal", "mustard", "mostaza", "moutarde", "senf", "(?:[وفبل]?ال|[وفبل]|لل)?خردل"],
       "haric": []
     },
     {
       "id": "susam",
       "ad": "Susam (tahin dahil)",
       "etiket": "sesame-seeds",
-      "kelimeler": ["susam", "tahin", "sesame"],
+      "kelimeler": ["susam", "tahin", "sesam", "ajonjoli", "(?:[وفبل]?ال|[وفبل]|لل)?سمسم", "(?:[وفبل]?ال|[وفبل]|لل)?طحينه"],
       "haric": []
     },
     {
       "id": "sulfit",
       "ad": "Kükürt dioksit ve sülfitler (E220-E228)",
       "etiket": "sulphur-dioxide-and-sulphites",
-      "kelimeler": ["sulfit", "metabisulfit", "bisulfit", "kukurt dioksit", "sulphit", "metabisulphit", "bisulphit", "sul(?:ph|f)ur dioxide", "e ?22[0-8]"],
+      "kelimeler": ["sulfit", "metabisulfit", "bisulfit", "kukurt dioksit", "sulphit", "metabisulphit", "bisulphit", "sul(?:ph|f)ur dioxide", "e ?22[0-8](?![0-9])", "dioxido de azufre", "anhidrido sulfuroso", "dioxyde de soufre", "anhydride sulfureux", "schwefeldioxid", "(?:[وفبل]?ال|[وفبل]|لل)?كبريتيت", "ثاني اكسيد ?(?:ال)?كبريت"],
       "haric": []
     },
     {
       "id": "aci_bakla",
       "ad": "Acı bakla (lupin)",
       "etiket": "lupin",
-      "kelimeler": ["aci bakla", "termiye", "lupin", "lupen"],
+      "kelimeler": ["aci bakla", "termiye", "lupin", "lupen", "altramuz", "(?:[وفبل]?ال|[وفبل]|لل)?ترمس"],
       "haric": []
     },
     {
       "id": "yumusakcalar",
       "ad": "Yumuşakçalar (midye, kalamar, ahtapot)",
       "etiket": "molluscs",
-      "kelimeler": ["yumusakca", "midye", "kalamar", "ahtapot", "istiridye", "salyangoz", "murekkep bali", "deniz urun", "mollus[ck]", "mussel", "calamari", "squid", "octopus", "oyster", "clam\\b", "clams\\b", "scallop", "snail", "cuttlefish", "shellfish", "seafood"],
+      "kelimeler": ["yumusakca", "midye", "kalamar", "ahtapot", "istiridye", "salyangoz", "murekkep bali", "deniz urun", "mollus[ck]", "molus", "mussel", "calamar", "squid", "octopus", "oyster", "clams?\\b", "scallop", "snail", "cuttlefish", "shellfish", "seafood", "mejillon", "pulpo", "ostra", "almeja", "vieira", "caracol", "sepia", "moules?\\b", "calmar", "poulpe", "huitre", "palourde", "coquille saint jacques", "escargot", "seiche", "muschel", "jakobsmuschel", "tintenfisch", "oktopus", "kraken?\\b", "auster", "schnecke", "weichtier", "(?:[وفبل]?ال|[وفبل]|لل)?رخويات", "(?:[وفبل]?ال|[وفبل]|لل)?محار", "(?:[وفبل]?ال|[وفبل]|لل)?بلح البحر", "(?:[وفبل]?ال|[وفبل]|لل)?حبار", "(?:[وفبل]?ال|[وفبل]|لل)?كاليماري", "(?:[وفبل]?ال|[وفبل]|لل)?اخطبوط"],
       "haric": []
     }
   ],
-  "bilinen_kelimeler": ["su\\b", "suyu", "seker", "tuz", "yag", "aycicek", "palm", "misir", "nisasta", "kakao", "cikolata", "surub", "glikoz", "glukoz", "fruktoz", "dekstroz", "aroma(?:si|lar)", "renklendirici", "emulgator", "lesitin", "asitlik", "duzenleyici", "koruyucu", "kabartici", "kivam", "antioksidan", "tatlandirici", "stabilizator", "mineralli", "karbon", "vitamini", "maya", "sirke", "salca", "domates", "biber", "sogan", "sarimsak", "baharat", "patates", "pirinc", "nohut", "mercimek", "fasulye", "elma", "portakal", "limon", "meyve", "sebze", "konsantre", "dana", "tavuk", "hindi", "et\\b", "eti\\b", "kahve", "cay\\b", "bal\\b", "bali\\b", "zeytin", "tozu", "icerir", "water", "sugar", "salt\\b", "oil", "starch", "syrup", "cocoa", "chocolate", "flavou?r", "colou?r", "emulsifier", "acidity", "regulator", "preservative", "sweetener", "thickener", "stabili[sz]er", "antioxidant", "raising agent", "yeast", "vinegar", "tomato", "pepper", "onion", "garlic", "spice", "potato", "rice", "corn", "apple", "orange", "lemon", "fruit", "vegetable", "juice", "concentrate", "beef", "chicken", "coffee", "tea\\b", "honey", "powder", "carbonated"]
+  "bilinen_kelimeler": ["su\\b", "suyu", "seker", "tuz", "yag", "aycicek", "palm", "misir", "nisasta", "kakao", "cikolata", "surub", "glikoz", "glukoz", "fruktoz", "dekstroz", "aroma(?:si|lar)", "renklendirici", "emulgator", "lesitin", "asitlik", "duzenleyici", "koruyucu", "kabartici", "kivam", "antioksidan", "tatlandirici", "stabilizator", "mineralli", "karbon", "vitamini", "maya", "sirke", "salca", "domates", "biber", "sogan", "sarimsak", "baharat", "patates", "pirinc", "nohut", "mercimek", "fasulye", "elma", "portakal", "limon", "meyve", "sebze", "konsantre", "dana", "tavuk", "hindi", "et\\b", "eti\\b", "kahve", "cay\\b", "bal\\b", "bali\\b", "zeytin", "tozu", "icerir", "water", "sugar", "salt\\b", "oil", "starch", "syrup", "cocoa", "chocolate", "flavou?r", "colou?r", "emulsifier", "acidity", "regulator", "preservative", "sweetener", "thickener", "stabili[sz]er", "antioxidant", "raising agent", "yeast", "vinegar", "tomato", "pepper", "onion", "garlic", "spice", "potato", "rice", "corn", "apple", "orange", "lemon", "fruit", "vegetable", "juice", "concentrate", "beef", "chicken", "coffee", "tea\\b", "honey", "powder", "carbonated", "dekstrin", "maltodekstrin", "puresi", "ozu", "ekstrakt", "asit", "mineral", "dogal", "bitkisel", "natural", "extract", "acid", "vitamin", "fat\\b", "glucose", "fructose", "dextrose", "paste", "puree", "dextrin", "lecithin", "citric", "agua", "azucar", "sal\\b", "aceite", "almidon", "jarabe", "aroma\\b", "colorante", "emulsionante", "conservante", "acidulante", "corrector", "estabilizante", "espesante", "edulcorante", "antioxidante", "gasificante", "vinagre", "especia", "zumo", "jugo", "fruta", "verdura", "grasa", "vegetal", "glucosa", "fructosa", "dextrosa", "sabor", "concentrado", "polvo", "extracto", "vitamina", "acido", "eau", "sucre", "sel\\b", "huile", "amidon", "sirop", "arome", "colorant", "emulsifiant", "conservateur", "acidifiant", "correcteur", "stabilisant", "epaississant", "edulcorant", "antioxydant", "vinaigre", "epice", "jus\\b", "legume", "graisse", "vegetale?", "concentre", "poudre", "extrait", "acide", "naturel", "wasser", "zucker", "salz", "ol\\b", "oel", "starke", "sirup", "farbstoff", "konservierungsstoff", "sauerungsmittel", "saureregulator", "verdickungsmittel", "susstoff", "antioxidationsmittel", "essig", "gewurz", "saft", "frucht", "gemuse", "fett", "pflanzlich", "glukose", "fruktose", "konzentrat", "pulver", "extrakt", "saure", "naturlich", "(?:[وفبل]?ال|[وفبل]|لل)?ماء", "(?:[وفبل]?ال|[وفبل]|لل)?مياه", "(?:[وفبل]?ال|[وفبل]|لل)?سكر", "(?:[وفبل]?ال|[وفبل]|لل)?ملح", "(?:[وفبل]?ال|[وفبل]|لل)?زيت", "(?:[وفبل]?ال|[وفبل]|لل)?نشا", "(?:[وفبل]?ال|[وفبل]|لل)?شراب", "(?:[وفبل]?ال|[وفبل]|لل)?نكهه", "(?:[وفبل]?ال|[وفبل]|لل)?ملون", "(?:[وفبل]?ال|[وفبل]|لل)?مستحلب", "(?:[وفبل]?ال|[وفبل]|لل)?حافظه", "(?:[وفبل]?ال|[وفبل]|لل)?منظم", "(?:[وفبل]?ال|[وفبل]|لل)?حمض", "(?:[وفبل]?ال|[وفبل]|لل)?مثبت", "(?:[وفبل]?ال|[وفبل]|لل)?مكثف", "(?:[وفبل]?ال|[وفبل]|لل)?محلي", "(?:[وفبل]?ال|[وفبل]|لل)?مضاد", "(?:[وفبل]?ال|[وفبل]|لل)?خل", "(?:[وفبل]?ال|[وفبل]|لل)?بهارات", "(?:[وفبل]?ال|[وفبل]|لل)?توابل", "(?:[وفبل]?ال|[وفبل]|لل)?عصير", "(?:[وفبل]?ال|[وفبل]|لل)?فاكهه", "(?:[وفبل]?ال|[وفبل]|لل)?فواكه", "(?:[وفبل]?ال|[وفبل]|لل)?خضار", "(?:[وفبل]?ال|[وفبل]|لل)?دهون", "(?:[وفبل]?ال|[وفبل]|لل)?نباتي", "(?:[وفبل]?ال|[وفبل]|لل)?جلوكوز", "(?:[وفبل]?ال|[وفبل]|لل)?فركتوز", "(?:[وفبل]?ال|[وفبل]|لل)?مركز", "(?:[وفبل]?ال|[وفبل]|لل)?مسحوق", "(?:[وفبل]?ال|[وفبل]|لل)?مستخلص", "(?:[وفبل]?ال|[وفبل]|لل)?طبيعي", "(?:[وفبل]?ال|[وفبل]|لل)?فيتامين", "(?:[وفبل]?ال|[وفبل]|لل)?معادن", "(?:[وفبل]?ال|[وفبل]|لل)?كاكاو"],
+  "diger_besinler": [
+    {
+      "id": "domates",
+      "ad": "Domates",
+      "etiket": null,
+      "kelimeler": ["domates", "tomat", "jitomate", "pomodor", "passata", "salca", "ketc?h?ap", "ketsap", "(?:[وفبل]?ال|[وفبل]|لل)?طماطم", "(?:[وفبل]?ال|[وفبل]|لل)?بندوره", "(?:[وفبل]?ال|[وفبل]|لل)?كاتشب"],
+      "haric": ["biber salca"]
+    },
+    {
+      "id": "cilek",
+      "ad": "Çilek",
+      "etiket": null,
+      "kelimeler": ["cilek", "strawberr", "fresa", "erdbeer", "fraise", "(?:[وفبل]?ال|[وفبل]|لل)?فراوله"],
+      "haric": []
+    },
+    {
+      "id": "kivi",
+      "ad": "Kivi",
+      "etiket": null,
+      "kelimeler": ["kivi", "kiwi", "(?:[وفبل]?ال|[وفبل]|لل)?كيوي"],
+      "haric": []
+    },
+    {
+      "id": "muz",
+      "ad": "Muz",
+      "etiket": null,
+      "kelimeler": ["muz(?!ik)", "banan", "platano", "(?:[وفبل]?ال|[وفبل]|لل)?موز"],
+      "haric": []
+    },
+    {
+      "id": "avokado",
+      "ad": "Avokado",
+      "etiket": null,
+      "kelimeler": ["avokado", "avocado", "aguacate", "avocat\\b", "(?:[وفبل]?ال|[وفبل]|لل)?افوكادو"],
+      "haric": []
+    },
+    {
+      "id": "seftali",
+      "ad": "Şeftali",
+      "etiket": null,
+      "kelimeler": ["seftali", "peach", "melocoton", "durazno", "pfirsich", "peches?\\b", "(?:[وفبل]?ال|[وفبل]|لل)?خوخ"],
+      "haric": []
+    },
+    {
+      "id": "kayisi",
+      "ad": "Kayısı",
+      "etiket": null,
+      "kelimeler": ["kayisi", "apricot", "albaricoque", "aprikose", "abricot", "(?:[وفبل]?ال|[وفبل]|لل)?مشمش"],
+      "haric": []
+    },
+    {
+      "id": "elma",
+      "ad": "Elma",
+      "etiket": null,
+      "kelimeler": ["elma", "apple", "manzana", "apfel", "pommes?\\b(?! de terre)", "(?:[وفبل]?ال|[وفبل]|لل)?تفاح"],
+      "haric": []
+    },
+    {
+      "id": "armut",
+      "ad": "Armut",
+      "etiket": null,
+      "kelimeler": ["armut", "pears?\\b", "pera\\b", "birne", "poires?\\b", "(?:[وفبل]?ال|[وفبل]|لل)?كمثري"],
+      "haric": []
+    },
+    {
+      "id": "kiraz",
+      "ad": "Kiraz",
+      "etiket": null,
+      "kelimeler": ["kiraz", "cherr", "cereza", "kirsch", "cerise", "visne", "griotte", "guinda", "(?:[وفبل]?ال|[وفبل]|لل)?كرز"],
+      "haric": []
+    },
+    {
+      "id": "uzum",
+      "ad": "Üzüm",
+      "etiket": null,
+      "kelimeler": ["uzum", "grape(?!fruit)", "raisins?\\b", "uvas?\\b", "traube", "rosine", "sultanin", "(?:[وفبل]?ال|[وفبل]|لل)?عنب", "(?:[وفبل]?ال|[وفبل]|لل)?زبيب"],
+      "haric": []
+    },
+    {
+      "id": "narenciye",
+      "ad": "Narenciye (portakal, limon…)",
+      "etiket": null,
+      "kelimeler": ["narenciye", "turuncgil", "citrus", "citrico", "zitrus", "agrume", "portakal", "oranges?\\b", "naranja", "apfelsine", "limon", "lemon", "limes?\\b", "lima\\b", "zitron", "citron", "mandalin", "mandarin", "greyfurt", "grapefruit", "pomelo", "pamplemousse", "bergamot", "clementin", "(?:[وفبل]?ال|[وفبل]|لل)?حمضيات", "(?:[وفبل]?ال|[وفبل]|لل)?برتقال", "(?:[وفبل]?ال|[وفبل]|لل)?ليمون", "(?:[وفبل]?ال|[وفبل]|لل)?يوسفي", "(?:[وفبل]?ال|[وفبل]|لل)?جريب فروت"],
+      "haric": []
+    },
+    {
+      "id": "ananas",
+      "ad": "Ananas",
+      "etiket": null,
+      "kelimeler": ["ananas", "pineapple", "pina\\b", "(?:[وفبل]?ال|[وفبل]|لل)?اناناس"],
+      "haric": []
+    },
+    {
+      "id": "mango",
+      "ad": "Mango",
+      "etiket": null,
+      "kelimeler": ["mango", "mangue", "(?:[وفبل]?ال|[وفبل]|لل)?مانجو", "(?:[وفبل]?ال|[وفبل]|لل)?منجا"],
+      "haric": []
+    },
+    {
+      "id": "hindistan_cevizi",
+      "ad": "Hindistan cevizi",
+      "etiket": null,
+      "kelimeler": ["hindistan ceviz", "coconut", "coco\\b", "cocos", "kokos", "noix de coco", "(?:[وفبل]?ال|[وفبل]|لل)?جوز ?(?:ال)?هند"],
+      "haric": []
+    },
+    {
+      "id": "kakao",
+      "ad": "Kakao (çikolata)",
+      "etiket": null,
+      "kelimeler": ["kakao", "cocoa", "cacao", "cikolata", "chocolat", "schokolad", "(?:[وفبل]?ال|[وفبل]|لل)?كاكاو", "(?:[وفبل]?ال|[وفبل]|لل)?شوكولا"],
+      "haric": []
+    },
+    {
+      "id": "kahve",
+      "ad": "Kahve",
+      "etiket": null,
+      "kelimeler": ["kahve", "coffee", "cafes?\\b", "kaffee", "(?:[وفبل]?ال|[وفبل]|لل)?قهوه"],
+      "haric": []
+    },
+    {
+      "id": "kafein",
+      "ad": "Kafein",
+      "etiket": null,
+      "kelimeler": ["kafein", "caffein", "cafein", "koffein", "guarana", "(?:[وفبل]?ال|[وفبل]|لل)?كافيين"],
+      "haric": []
+    },
+    {
+      "id": "bal",
+      "ad": "Bal",
+      "etiket": null,
+      "kelimeler": ["bal\\b", "bali\\b", "honey", "miel", "honig", "(?:[وفبل]?ال|[وفبل]|لل)?عسل"],
+      "haric": []
+    },
+    {
+      "id": "havuc",
+      "ad": "Havuç",
+      "etiket": null,
+      "kelimeler": ["havuc", "carrot", "zanahoria", "karotte", "mohre", "carotte", "(?:[وفبل]?ال|[وفبل]|لل)?جزر"],
+      "haric": []
+    },
+    {
+      "id": "patates",
+      "ad": "Patates",
+      "etiket": null,
+      "kelimeler": ["patates", "potato", "patata", "papas?\\b", "kartoffel", "pommes? de terre", "(?:[وفبل]?ال|[وفبل]|لل)?بطاطس", "(?:[وفبل]?ال|[وفبل]|لل)?بطاطا"],
+      "haric": []
+    },
+    {
+      "id": "patlican",
+      "ad": "Patlıcan",
+      "etiket": null,
+      "kelimeler": ["patlican", "eggplant", "aubergine", "berenjena", "(?:[وفبل]?ال|[وفبل]|لل)?باذنجان"],
+      "haric": []
+    },
+    {
+      "id": "biber",
+      "ad": "Biber (acı, tatlı)",
+      "etiket": null,
+      "kelimeler": ["biber", "paprika", "capsicum", "chill?i", "jalapeno", "pepper", "pimiento", "pimenton", "poivron", "piment", "(?:[وفبل]?ال|[وفبل]|لل)?فلفل"],
+      "haric": ["kara ?biber", "(?:black|white) pepper", "peppermint", "pimienta negra", "schwarzer pfeffer"]
+    },
+    {
+      "id": "sarimsak",
+      "ad": "Sarımsak",
+      "etiket": null,
+      "kelimeler": ["sarimsak", "garlic", "ajo\\b", "knoblauch", "ail\\b", "(?:[وفبل]?ال|[وفبل]|لل)?ثوم"],
+      "haric": []
+    },
+    {
+      "id": "sogan",
+      "ad": "Soğan",
+      "etiket": null,
+      "kelimeler": ["sogan", "onion", "cebolla", "zwiebel", "oignon", "(?:[وفبل]?ال|[وفبل]|لل)?بصل"],
+      "haric": []
+    },
+    {
+      "id": "misir",
+      "ad": "Mısır",
+      "etiket": null,
+      "kelimeler": ["misir", "corn", "maize", "maiz", "mais\\b", "polenta", "(?:[وفبل]?ال|[وفبل]|لل)?ذره"],
+      "haric": ["popcorn"]
+    },
+    {
+      "id": "pirinc",
+      "ad": "Pirinç",
+      "etiket": null,
+      "kelimeler": ["pirinc", "rice", "arroz", "reis\\b", "riz\\b", "(?:[وفبل]?ال|[وفبل]|لل)?ارز"],
+      "haric": []
+    },
+    {
+      "id": "karabugday",
+      "ad": "Karabuğday",
+      "etiket": null,
+      "kelimeler": ["kara ?bugday", "buckwheat", "trigo sarraceno", "alforfon", "buchweizen", "sarrasin", "ble noir", "(?:[وفبل]?ال|[وفبل]|لل)?حنطه ?(?:ال)?سوداء"],
+      "haric": []
+    },
+    {
+      "id": "kinoa",
+      "ad": "Kinoa",
+      "etiket": null,
+      "kelimeler": ["kinoa", "quinoa", "(?:[وفبل]?ال|[وفبل]|لل)?كينوا"],
+      "haric": []
+    },
+    {
+      "id": "nohut",
+      "ad": "Nohut",
+      "etiket": null,
+      "kelimeler": ["nohut", "chickpea", "garbanzo", "kichererbse", "pois chiche", "hummus", "humus", "(?:[وفبل]?ال|[وفبل]|لل)?حمص"],
+      "haric": []
+    },
+    {
+      "id": "mercimek",
+      "ad": "Mercimek",
+      "etiket": null,
+      "kelimeler": ["mercimek", "lentil", "lenteja", "linsen?\\b", "lentille", "(?:[وفبل]?ال|[وفبل]|لل)?عدس"],
+      "haric": []
+    },
+    {
+      "id": "fasulye",
+      "ad": "Fasulye",
+      "etiket": null,
+      "kelimeler": ["fasulye", "beans?\\b", "judias?\\b", "frijol", "alubia", "bohne", "haricot", "(?:[وفبل]?ال|[وفبل]|لل)?فاصولياء", "(?:[وفبل]?ال|[وفبل]|لل)?فاصوليا"],
+      "haric": ["coc(?:oa|ao) beans?", "coffee beans?", "vanilla beans?", "soya? beans?", "jelly beans?", "kakaobohne", "kaffeebohne", "vanilleschote"]
+    },
+    {
+      "id": "bezelye",
+      "ad": "Bezelye",
+      "etiket": null,
+      "kelimeler": ["bezelye", "peas?\\b", "guisante", "arveja", "erbse", "petits? pois", "pois\\b", "(?:[وفبل]?ال|[وفبل]|لل)?بازلاء", "(?:[وفبل]?ال|[وفبل]|لل)?بازيلا"],
+      "haric": ["pois chiche", "chick ?peas?"]
+    },
+    {
+      "id": "keten",
+      "ad": "Keten tohumu",
+      "etiket": null,
+      "kelimeler": ["keten", "flax", "linseed", "linaza", "leinsamen", "leinsaat", "graines? de lin", "(?:[وفبل]?ال|[وفبل]|لل)?كتان"],
+      "haric": []
+    },
+    {
+      "id": "aycicegi",
+      "ad": "Ayçiçeği",
+      "etiket": null,
+      "kelimeler": ["aycicek", "aycicegi", "sunflower", "girasol", "sonnenblume", "tournesol", "(?:[وفبل]?ال|[وفبل]|لل)?عباد ?(?:ال)?شمس", "(?:[وفبل]?ال|[وفبل]|لل)?دوار ?(?:ال)?شمس"],
+      "haric": []
+    },
+    {
+      "id": "hashas",
+      "ad": "Haşhaş tohumu",
+      "etiket": null,
+      "kelimeler": ["hashas", "poppy", "amapola", "mohn", "pavot", "(?:[وفبل]?ال|[وفبل]|لل)?خشخاش"],
+      "haric": []
+    },
+    {
+      "id": "kabak",
+      "ad": "Kabak",
+      "etiket": null,
+      "kelimeler": ["kabak", "zucchini", "courgette", "squash", "pumpkin", "calabaza", "calabacin", "kurbis", "zucchetti", "citrouille", "potiron", "(?:[وفبل]?ال|[وفبل]|لل)?كوسا", "(?:[وفبل]?ال|[وفبل]|لل)?كوسه", "(?:[وفبل]?ال|[وفبل]|لل)?قرع"],
+      "haric": []
+    },
+    {
+      "id": "kestane",
+      "ad": "Kestane",
+      "etiket": null,
+      "kelimeler": ["kestane", "chestnut", "castana", "kastanie", "marrons?\\b", "chataigne", "(?:[وفبل]?ال|[وفبل]|لل)?كستناء"],
+      "haric": []
+    },
+    {
+      "id": "tavuk",
+      "ad": "Tavuk",
+      "etiket": null,
+      "kelimeler": ["tavuk", "chicken", "pollo", "huhn", "hahnchen", "poulet", "volaille", "(?:[وفبل]?ال|[وفبل]|لل)?دجاج"],
+      "haric": []
+    },
+    {
+      "id": "sigir",
+      "ad": "Sığır eti",
+      "etiket": null,
+      "kelimeler": ["sigir", "dana", "beef", "ternera", "vacuno", "rindfleisch", "rind\\b", "boeuf", "(?:[وفبل]?ال|[وفبل]|لل)?بقر", "(?:[وفبل]?ال|[وفبل]|لل)?بقري"],
+      "haric": []
+    },
+    {
+      "id": "domuz",
+      "ad": "Domuz eti",
+      "etiket": null,
+      "kelimeler": ["domuz", "pork", "bacon", "ham\\b(?! [a-z])", "lard\\b", "cerdo", "jamon", "tocino", "schwein", "speck", "porc\\b", "jambon", "lardons?\\b", "saindoux", "(?:[وفبل]?ال|[وفبل]|لل)?خنزير"],
+      "haric": ["domuz.*(?:icerme|yoktur|bulunma|kullanilma)"]
+    },
+    {
+      "id": "jelatin",
+      "ad": "Jelatin",
+      "etiket": null,
+      "kelimeler": ["jelatin", "gelatin", "e ?441(?![0-9])", "(?:[وفبل]?ال|[وفبل]|لل)?جيلاتين"],
+      "haric": []
+    },
+    {
+      "id": "maya",
+      "ad": "Maya",
+      "etiket": null,
+      "kelimeler": ["maya\\b", "mayasi", "yeast", "levadura", "hefe", "levure", "(?:[وفبل]?ال|[وفبل]|لل)?خميره"],
+      "haric": []
+    },
+    {
+      "id": "mantar",
+      "ad": "Mantar",
+      "etiket": null,
+      "kelimeler": ["mantar", "mushroom", "champinon", "setas?\\b", "pilz", "champignon", "(?:[وفبل]?ال|[وفبل]|لل)?فطر"],
+      "haric": []
+    },
+    {
+      "id": "tarcin",
+      "ad": "Tarçın",
+      "etiket": null,
+      "kelimeler": ["tarcin", "cinnamon", "canela", "zimt", "cannelle", "(?:[وفبل]?ال|[وفبل]|لل)?قرفه"],
+      "haric": []
+    },
+    {
+      "id": "vanilya",
+      "ad": "Vanilya",
+      "etiket": null,
+      "kelimeler": ["vanil", "vainill", "(?:[وفبل]?ال|[وفبل]|لل)?فانيلا", "(?:[وفبل]?ال|[وفبل]|لل)?فانيليا"],
+      "haric": []
+    },
+    {
+      "id": "zencefil",
+      "ad": "Zencefil",
+      "etiket": null,
+      "kelimeler": ["zencefil", "ginger", "jengibre", "ingwer", "gingembre", "(?:[وفبل]?ال|[وفبل]|لل)?زنجبيل"],
+      "haric": []
+    },
+    {
+      "id": "kimyon",
+      "ad": "Kimyon",
+      "etiket": null,
+      "kelimeler": ["kimyon", "cumin", "comino", "kreuzkummel", "(?:[وفبل]?ال|[وفبل]|لل)?كمون"],
+      "haric": []
+    },
+    {
+      "id": "nane",
+      "ad": "Nane",
+      "etiket": null,
+      "kelimeler": ["nane\\b", "mint\\b", "peppermint", "spearmint", "menta", "minze", "menthe", "(?:[وفبل]?ال|[وفبل]|لل)?نعناع"],
+      "haric": []
+    },
+    {
+      "id": "alkol",
+      "ad": "Alkol",
+      "etiket": null,
+      "kelimeler": ["alkol", "alcohol", "alkohol", "alcool", "etanol", "ethanol", "sarap", "wine", "vino", "wein", "vins?\\b", "bira\\b", "beer", "cerveza", "bier", "biere", "rum\\b", "liqueur", "likor", "brandy", "konyak", "cognac", "whisk", "vodka", "(?:[وفبل]?ال|[وفبل]|لل)?كحول"],
+      "haric": ["alkolsuz", "alcohol ?free", "non ?alcoholic", "sin alcohol", "sans alcool", "alkoholfrei"]
+    },
+    {
+      "id": "aspartam",
+      "ad": "Aspartam (E951)",
+      "etiket": null,
+      "kelimeler": ["aspartam", "e ?951(?![0-9])", "fenilalanin", "phenylalanin", "(?:[وفبل]?ال|[وفبل]|لل)?اسبارتام"],
+      "haric": []
+    },
+    {
+      "id": "tartrazin",
+      "ad": "Tartrazin (E102)",
+      "etiket": null,
+      "kelimeler": ["tartrazin", "e ?102(?![0-9])", "(?:[وفبل]?ال|[وفبل]|لل)?تارترازين"],
+      "haric": []
+    },
+    {
+      "id": "msg",
+      "ad": "Monosodyum glutamat (E621)",
+      "etiket": null,
+      "kelimeler": ["monosodyum glutamat", "monosodium glutamate", "glutamato monosodico", "mononatriumglutamat", "glutamate monosodique", "msg\\b", "e ?621(?![0-9])", "(?:[وفبل]?ال|[وفبل]|لل)?غلوتامات"],
+      "haric": []
+    },
+    {
+      "id": "benzoat",
+      "ad": "Benzoatlar (E210–E213)",
+      "etiket": null,
+      "kelimeler": ["benzo(?:at|ic|ik|ico|ique|esaure)", "e ?21[0-3](?![0-9])", "(?:[وفبل]?ال|[وفبل]|لل)?بنزوات"],
+      "haric": []
+    },
+    {
+      "id": "karmin",
+      "ad": "Karmin (E120)",
+      "etiket": null,
+      "kelimeler": ["karmin", "carmin", "kosnil", "cochineal", "cochinilla", "cochenille", "e ?120(?![0-9])", "(?:[وفبل]?ال|[وفبل]|لل)?قرمز"],
+      "haric": []
+    }
+  ]
 }

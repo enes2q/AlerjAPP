@@ -50,12 +50,13 @@ class AnalizTestleri(unittest.TestCase):
     def test_her_alerjenin_etiketi_taninir(self):
         for a in logic.ALERJENLER:
             with self.subTest(a["id"]):
-                veri = urun(["sugar"], alerjenler=["en:" + a["etiket"]])
-                self.assertEqual(self.analiz(veri, a["ad"]), "KIRMIZI")
+                veri = urun(["sugar"], alerjenler=[f"en:{a['etiket'] or 'nuts'}"])
+                # Tek tek yemislerde genel "nuts" etiketi hangisi oldugunu soylemez.
+                self.assertEqual(self.analiz(veri, a["ad"]), "KIRMIZI" if a["etiket"] else "TURUNCU")
 
     def test_serbest_yazim_dogru_alerjene_baglanir(self):
         for yazilan, etiket in [
-            ("susam", "sesame-seeds"), ("fıstık", "peanuts"), ("fıstık", "nuts"),
+            ("susam", "sesame-seeds"), ("fıstık", "peanuts"), ("kuruyemiş", "nuts"),
             ("tereyağı", "milk"), ("karides", "crustaceans"), ("SÜT", "milk"),
             ("süt, yumurta", "eggs"), ("süt ve yumurta", "milk"), ("deniz ürünleri", "molluscs"),
         ]:
@@ -68,7 +69,12 @@ class AnalizTestleri(unittest.TestCase):
             ("fındık", "Fındık püresi"), ("süt", "SÜT TOZU"), ("süt", "skimmed _MILK_ powder"),
             ("süt", "yağsız süt tozu"), ("antep fıstığı", "antep fıstığı"),
             ("yer fıstığı", "yerfıstığı ezmesi"), ("Kükürt dioksit", "koruyucu (E-223)"),
-            ("balık", "balığı"), ("yumurta", "pastörize yumurta sarısı"),
+            ("balık", "balığı"), ("yumurta", "pastörize yumurta sarısı"), ("antep fıstığı", "fıstık"),
+            ("süt", "leche en polvo"), ("süt", "lait écrémé"), ("süt", "Vollmilchpulver"), ("süt", "Süßmolkenpulver"),
+            ("süt", "Frischkäse"), ("süt", "سكر، حليب مجفف"), ("süt", "الحليب"), ("gluten", "Hartweizengrieß"),
+            ("gluten", "farine de blé"), ("gluten", "دقيق القمح"), ("fındık", "noisettes"), ("fındık", "Haselnüsse"),
+            ("yumurta", "œufs frais"), ("susam", "طحينة"), ("kaju", "noix de cajou"), ("çilek", "strawberry"),
+            ("domates", "Tomates"), ("Sert kabuklu", "Mandeln"),
         ]:
             with self.subTest(metin=metin):
                 self.assertEqual(self.analiz(urun([metin]), alerjen), "KIRMIZI")
@@ -79,6 +85,11 @@ class AnalizTestleri(unittest.TestCase):
             ("gluten", "karabuğday, tuz"), ("süt", "kakao yağı, şeker"), ("süt", "cocoa butter, sugar"),
             ("fındık", "hindistan cevizi, şeker"), ("fındık", "yer fıstığı, tuz"), ("soya", "soyulmuş domates, tuz"),
             ("yer fıstığı", "antep fıstığı, şeker"), ("yer fıstığı", "water, arachidic acid"),
+            ("fındık", "badem, şeker"), ("ceviz", "hindistan cevizi, şeker"), ("süt", "Kokosmilch, Zucker"),
+            ("süt", "leche de soja, azúcar"), ("gluten", "harina de arroz, sal"), ("gluten", "malzeme, su, tuz"),
+            ("gluten", "Buchweizen, Salz"), ("yumuşakçalar", "kraker, su, tuz"), ("domuz", "ham ayçiçek yağı, tuz"),
+            ("üzüm", "grapefruit, raising agents"), ("gluten", "chicken broth, salt"), ("süt", "Abdurrahmangazi Mah, su, tuz"),
+            ("domuz", "su, tuz, domuz yağı içermez"), ("biber", "karabiber, tuz"),
         ]:
             with self.subTest(metin=metin):
                 self.assertEqual(self.analiz(urun([metin]), alerjen), "YESIL")
@@ -107,17 +118,34 @@ class AnalizTestleri(unittest.TestCase):
         self.assertEqual(self.analiz(urun(), "süt"), "BILINMIYOR")
         self.assertEqual(self.analiz(urun(alerjenler=["en:soybeans"]), "süt"), "BILINMIYOR")
 
+    def test_turu_yazmayan_yemis_riskli_sayilir(self):
+        self.assertEqual(self.analiz(urun(["şeker, kuruyemiş karışımı"]), "fındık"), "TURUNCU")
+        self.assertEqual(self.analiz(urun(["şeker, kuruyemiş karışımı"]), "kuruyemiş"), "KIRMIZI")
+
     def test_okunamayan_metne_guvenli_denmez(self):
-        # Gercek Coca-Cola kaydi: Ispanyolca metin OFF'ta "Ingilizce" diye etiketli.
+        # Gercek Coca-Cola kaydi gibi: yabanci metin OFF'ta "Ingilizce" diye etiketli olabiliyor.
         # E kodlari her dilde tanindigi icin dilin okundugunu kanitlamaz.
-        maddeler = [{"ad": "en:" + m, "taniniyor": False} for m in ("Agua carbonatada", "azúcar", "leche")]
+        maddeler = [{"ad": "en:" + m, "taniniyor": False} for m in ("Woda", "cukier", "mleko")]
         maddeler += [{"ad": "en:e" + k, "taniniyor": True} for k in ("150d", "338", "950", "951")]
-        self.assertEqual(self.analiz(urun(["Agua carbonatada, azúcar, leche"], maddeler), "süt"), "BILINMIYOR")
+        self.assertEqual(self.analiz(urun(["Woda, cukier, mleko"], maddeler), "süt"), "BILINMIYOR")
+
+    def test_bilmedigimiz_dilde_tek_madde_bile_yesili_engeller(self):
+        maddeler = [{"ad": "en:" + m, "taniniyor": True} for m in ("sugar", "palm-oil", "cocoa")]
+        self.assertEqual(self.analiz(urun(maddeler=maddeler), "süt"), "YESIL")
+        maddeler.append({"ad": "it:latte in polvo", "taniniyor": False})
+        self.assertEqual(self.analiz(urun(maddeler=maddeler), "süt"), "BILINMIYOR")
 
     def test_listede_olmayan_alerjen_asla_yesil_olmaz(self):
-        self.assertEqual(self.analiz(urun(["su, kivi püresi"]), "kivi"), "KIRMIZI")
-        self.assertEqual(self.analiz(urun(["su, şeker"]), "kivi"), "BILINMIYOR")
-        self.assertEqual(self.analiz(urun(["su, şeker"]), "süt kivi"), "BILINMIYOR")
+        self.assertEqual(self.analiz(urun(["su, zerdeçal tozu"]), "zerdeçal"), "KIRMIZI")
+        self.assertEqual(self.analiz(urun(["su, şeker"]), "zerdeçal"), "BILINMIYOR")
+        self.assertEqual(self.analiz(urun(["su, şeker"]), "süt zerdeçal"), "BILINMIYOR")
+
+    def test_yazim_onerisi(self):
+        for yazilan, beklenen in [
+            ("domes", [("domes", "Domates")]), ("süt fındk", [("findk", "Fındık")]), ("kivi", []), ("zerdeçal", []),
+        ]:
+            with self.subTest(yazilan=yazilan):
+                self.assertEqual(logic.yazim_onerileri(logic.alerjileri_coz([yazilan])[1]), beklenen)
 
     def test_yanlis_girilmis_kisa_listeye_guvenli_denmez(self):
         # Gercek kayitlar: findikli kremada besin tablosu, biskuvide tek kelime yaziyor.
@@ -135,7 +163,8 @@ class AnalizTestleri(unittest.TestCase):
                 self.assertEqual(self.analiz(urun(["su, şeker, tuz"]) | {"ad": ad}, alerjen), beklenen)
 
     def test_cevrilemeyen_etiket_varsa_guvenli_denmez(self):
-        self.assertEqual(self.analiz(urun(["su, şeker"], alerjenler=["es:lacteos"]), "süt"), "BILINMIYOR")
+        self.assertEqual(self.analiz(urun(["su, şeker"], alerjenler=["es:lacteos"]), "süt"), "KIRMIZI")
+        self.assertEqual(self.analiz(urun(["su, şeker"], alerjenler=["pl:mleko"]), "süt"), "BILINMIYOR")
 
     def test_bos_profil(self):
         self.assertEqual(self.analiz(urun(["su"])), "HATA")
@@ -185,7 +214,7 @@ class ApiTestleri(GeciciDepo):
         for c in (self.cevap(404), self.cevap(veri={"status": 0})):
             with patch("logic.requests.get", return_value=c):
                 self.assertIsNone(logic.urun_getir(NUTELLA))
-        self.assertIsNone(depo.oku("urun3:" + NUTELLA))
+        self.assertIsNone(depo.oku("urun4:" + NUTELLA))
 
     def test_baglanti_ve_sunucu_hatasi(self):
         for ayar in ({"side_effect": requests.ConnectionError}, {"return_value": self.cevap(429)},
@@ -241,6 +270,43 @@ class ArayuzTestleri(GeciciDepo):
         self.assertEqual(depo.oku("profil"), {"ad": "Enes", "secili": [self.SUT], "diger": "kivi"})
         self.assertEqual(self.ac().title[0].value, "Ürün kontrolü")
 
+    def test_yazim_sorusu(self):
+        self.profil_yaz(diger="Domes, zerdeçal")
+        ekran = self.ac()
+        ekran.button(key="yazim_evet:domes").click().run()
+        self.assertFalse(ekran.exception)
+        self.assertEqual(depo.oku("profil"), {"ad": "Enes", "secili": [self.SUT], "diger": "Domates, zerdeçal"})
+        self.profil_yaz(diger="domes")
+        ekran = self.ac("profil")
+        ekran.button(key="yazim_hayir:domes").click().run()
+        self.assertEqual(depo.oku("profil")["diger"], "domes")
+        self.assertFalse([b for b in self.ac().button if (b.key or "").startswith("yazim")])
+
+    def test_profilde_duzeltilen_yazim_alanda_da_gorunur(self):
+        self.profil_yaz(diger="domes")
+        ekran = self.ac("profil")
+        ekran.button(key="yazim_evet:domes").click().run()
+        self.assertFalse(ekran.exception)
+        self.assertEqual(ekran.text_input(key="diger").value, "Domates")
+
+    def test_gecmisi_sil(self):
+        self.profil_yaz()
+        logic.gecmise_ekle(NUTELLA, urun(["su"]))
+        depo.yaz("favori:" + NUTELLA, True)
+        ekran = self.ac("gecmis")
+        ekran.button(key="gecmisi_sil").click().run()
+        self.assertEqual(len(depo.listele("gecmis:") + depo.listele("favori:")), 0)
+        self.assertTrue(depo.oku("profil"))
+
+    def test_tum_verileri_sil(self):
+        self.profil_yaz()
+        logic.gecmise_ekle(NUTELLA, urun(["su"]))
+        ekran = self.ac("profil")
+        ekran.button(key="hepsini_sil").click().run()
+        self.assertFalse(ekran.exception)
+        self.assertEqual(depo.listele(""), [])
+        self.assertIn("hoş geldiniz", self.ac().title[0].value)
+
     def test_eski_profil_kaybolmaz(self):
         depo.yaz("profil", {"secili": [self.SUT], "diger": "kivi"})
         ekran = self.ac()
@@ -266,12 +332,12 @@ class ArayuzTestleri(GeciciDepo):
         self.assertEqual(depo.oku("gecmis:" + NUTELLA)["ad"], "Test Urunu")
 
     def test_oneriler_yalnizca_riskli_urunde_gosterilir(self):
-        self.profil_yaz(diger="kivi")
+        self.profil_yaz(diger="zerdeçal")
         oneri = urun(["su, şeker, tuz"]) | {"ad": "Sütsüz Gofret", "barkod": "2", "besinler": {"Protein": "7 g"}}
         with patch("logic.oneriler", return_value=[oneri, oneri | {"ad": "İkinci"}]) as ara:
             ekran = self.kontrol_et(self.ac(), NUTELLA, urun(["su, süt tozu"]))
             yazilar = " ".join(m.value for m in [*ekran.markdown, *ekran.caption])
-            for beklenen in ("Sütsüz Gofret", "İkinci", "su, şeker, tuz", "Protein 7 g", "kivi"):
+            for beklenen in ("Sütsüz Gofret", "İkinci", "su, şeker, tuz", "Protein 7 g", "zerdecal"):
                 self.assertIn(beklenen, yazilar)
             ara.reset_mock()
             self.profil_yaz()
@@ -329,6 +395,16 @@ class UrunSayfasiTestleri(GeciciDepo):
         }
         self.assertEqual(logic._besinleri_al(ham), {"Kalori": "539 kcal", "Protein": "6,3 g", "Yağ": "30,9 g", "Lif": "0 g"})
 
+    def test_resim_yalnizca_open_food_facts(self):
+        for adres, gecerli in [
+            ("https://images.openfoodfacts.org/a.jpg", True), ("https://kotu.site/a.jpg", False),
+            ("https://kotuopenfoodfacts.org/a.jpg", False), ("http://images.openfoodfacts.org/a.jpg", False),
+            ("https://openfoodfacts.org@kotu.site/a.jpg", False), ("https://[kotu", False),
+        ]:
+            with self.subTest(adres=adres):
+                resim = logic._urun_yap({"image_front_url": adres}, [], [], [])["resim"]
+                self.assertEqual(resim, adres if gecerli else "")
+
     def test_icindekiler_isaretlenir(self):
         metin = "Şeker, _süt_ tozu (%5), kivi."
         parcalar = logic.isaretle(metin, ["süt", "kivi"])
@@ -365,7 +441,7 @@ class OneriTestleri(GeciciDepo):
             self.hit("4", "Eserli", traces=["en:milk"]),
             self.hit("5", "Süt kreması"),
             self.hit("6", "Kısa liste", "şeker, su"),
-            self.hit("7", "Okunamayan", "azúcar, leche, sal"),
+            self.hit("7", "Okunamayan", "cukier, mleko, woda"),
             self.hit("8", "Uygun"),
         ], "süt")
         self.assertEqual(adlar, ["Uygun"])
@@ -386,6 +462,7 @@ class OneriTestleri(GeciciDepo):
     def test_listede_olmayan_alerjen(self):
         hitler = [self.hit("2", "Kivili", "şeker, kivi, tuz"), self.hit("3", "Sade")]
         self.assertEqual(self.oner(hitler, "kivi"), ["Sade"])
+        self.assertEqual(self.oner(hitler, "zerdeçal"), ["Kivili", "Sade"])
 
     def test_alerjen_sunucuya_gonderilmez_ve_kayit_kullanilir(self):
         self.oner([self.hit("2", "A")], "süt")
@@ -408,6 +485,11 @@ class DepoTestleri(GeciciDepo):
             for anahtar in ("gecmis:1", "gecmis:2", "favori:1"):
                 depo.yaz(anahtar, True)
         self.assertEqual([k for k, _, _ in depo.listele("gecmis:")], ["gecmis:2", "gecmis:1"])
+
+    def test_silinen_kayit_dosyada_kalmaz(self):
+        depo.yaz("profil", {"diger": "gizlikelime"})
+        depo.sil("")
+        self.assertNotIn(b"gizlikelime", depo.DB.read_bytes())
 
     def test_yaz_oku_ve_sure(self):
         self.assertIsNone(depo.oku("profil"))
