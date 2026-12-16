@@ -42,6 +42,8 @@ class OffApi {
 
   final http.Client _client;
 
+  /// Yavaş mobil ağda (market bodrumu, 3G) ilk TLS bağlantısı 8 sn'yi aşabiliyordu: yanlış "bağlantı yok" yerine biraz daha bekle.
+  static const beklemeSuresi = Duration(seconds: 15);
   static const _basliklar = {'User-Agent': 'AlerjApp/1.0 (https://github.com/enes2q/AlerjAPP)'};
 
   /// Ürün yoksa ya da barkod geçersizse null; ağ/sunucu sorununda [BaglantiHatasi].
@@ -52,7 +54,7 @@ class OffApi {
     final url = Uri.https('world.openfoodfacts.org', '/api/v2/product/$temiz', {'fields': offAlanlari.join(',')});
     final http.Response yanit;
     try {
-      yanit = await _client.get(url, headers: _basliklar).timeout(const Duration(seconds: 8));
+      yanit = await _client.get(url, headers: _basliklar).timeout(beklemeSuresi);
     } on IOException {
       throw const BaglantiHatasi(); // SocketException, HandshakeException (TLS) ve diğerleri
     } on http.ClientException {

@@ -263,11 +263,16 @@ class _Besinler extends StatelessWidget {
         children: [
           for (final anahtar in besinAnahtarlari.keys)
             if (besinler[anahtar] case final deger?)
-              ListTile(
-                dense: true,
-                title: Text(besinEtiketi(s, anahtar).$1),
-                trailing: Text(besinDegeri(deger, besinEtiketi(s, anahtar).$2, dil),
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+              // Dokunulmayan satırlar: ListTile'ın 48dp yüksekliği yerine sıkı bir satır.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(besinEtiketi(s, anahtar).$1)),
+                    Text(besinDegeri(deger, besinEtiketi(s, anahtar).$2, dil),
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ],
+                ),
               ),
         ],
       ),

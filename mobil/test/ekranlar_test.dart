@@ -210,6 +210,30 @@ void main() {
       expect(durum.profil!.digerleri.where((d) => d == 'domates').length, 1);
     });
 
+    testWidgets('profil: klavye açıkken yazım önerisi kartı görünür alana kaydırılır', (t) async {
+      t.view.physicalSize = const Size(1080, 2400);
+      t.view.devicePixelRatio = 2.625;
+      addTearDown(t.view.reset);
+      await uygulamayiAc(t, {'profil': _profilJson, 'onay': _onayJson});
+      await t.tap(find.text('Profil'));
+      await t.pump();
+      final girdi = find.widgetWithText(TextField, 'Listede yoksa yaz: ör. domates, kivi');
+      await kaydir(t, girdi);
+      await t.ensureVisible(girdi);
+      await t.showKeyboard(girdi);
+      t.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await t.pumpAndSettle();
+
+      await t.enterText(girdi, 'domes');
+      await t.pumpAndSettle();
+      expect(find.widgetWithText(ActionChip, 'Domates').hitTestable(), findsOneWidget);
+
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      expect(find.text('"domes" yazdın. Şunu mu demek istedin?').hitTestable(), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'Domates').hitTestable(), findsOneWidget);
+    });
+
     testWidgets('geçmiş: güncel profile göre renk, dokununca sonuç açılır', (t) async {
       final durum = await uygulamayiAc(t, {'profil': _profilJson, 'onay': _onayJson});
       await durum.depo.urunYaz(_tukas, zaman: DateTime.now());

@@ -68,7 +68,9 @@ class _KarsilamaEkraniState extends State<KarsilamaEkrani> {
               ListTile(contentPadding: EdgeInsets.zero, leading: Icon(ikon, color: tema.colorScheme.primary), title: Text(metin)),
             const SizedBox(height: 8),
             Card(
-              color: durumRengi(Durum.sari).withValues(alpha: 0.18),
+              // Saydam renk gölgenin üstünde çamurlu görünüyordu: zeminle karıştırıp opak yap.
+              elevation: 0,
+              color: Color.alphaBlend(durumRengi(Durum.sari).withValues(alpha: 0.22), tema.colorScheme.surface),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(

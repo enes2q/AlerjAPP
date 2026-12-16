@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +11,20 @@ http.Response json(Object veri, [int kod = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(veri)), kod, headers: {'content-type': 'application/json'});
 
 void main() {
+  testWidgets('yavaş ağda 15 sn bekler, sonra bağlantı hatası verir', (t) async {
+    final api = OffApi(client: MockClient((_) => Completer<http.Response>().future));
+    Object? hata;
+    var bitti = false;
+    unawaited(api.urunGetir('3017620422003').then((_) => bitti = true, onError: (Object e) {
+      hata = e;
+      bitti = true;
+    }));
+    await t.pump(const Duration(seconds: 14));
+    expect(bitti, isFalse);
+    await t.pump(const Duration(seconds: 2));
+    expect(hata, isA<BaglantiHatasi>());
+  });
+
   group('barkod', () {
     test('kontrol hanesi doğru olanlar geçerli', () {
       for (final b in ['3017620422003', '5449000000996', '96385074', '012345678905', '04963406', '8690508101310']) {

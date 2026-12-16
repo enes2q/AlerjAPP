@@ -35,6 +35,19 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
   String _yazilan = '';
   List<Oneri> _canliOneriler = const [];
 
+  /// Öneriler ve soru kartı; çıktıklarında klavyenin altında kalmasınlar diye görünür alana kaydırılır.
+  final _oneriAlani = GlobalKey();
+
+  void _oneriyiGoster() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final c = _oneriAlani.currentContext;
+        if (!mounted || c == null) return;
+        unawaited(Scrollable.ensureVisible(
+          c,
+          duration: const Duration(milliseconds: 200),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ));
+      });
+
   @override
   void initState() {
     super.initState();
@@ -126,6 +139,7 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
           _hata = null;
           _canliOneriler = const [];
         });
+        _oneriyiGoster();
     }
   }
 
@@ -135,6 +149,7 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
       _soru = null;
       _canliOneriler = metin.trim().length < 2 ? const [] : oneriler(metin, dilKodu(context));
     });
+    if (_canliOneriler.isNotEmpty) _oneriyiGoster();
   }
 
   @override
@@ -203,27 +218,35 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
               ),
             ],
           ),
-          if (_canliOneriler.isNotEmpty && _soru == null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  for (final o in _canliOneriler)
-                    ActionChip(
-                      avatar: const Icon(Icons.add, size: 18),
-                      label: Text(o.ad(dil)),
-                      onPressed: () => _oneriSec(o),
+          KeyedSubtree(
+            key: _oneriAlani,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_canliOneriler.isNotEmpty && _soru == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final o in _canliOneriler)
+                          ActionChip(
+                            avatar: const Icon(Icons.add, size: 18),
+                            label: Text(o.ad(dil)),
+                            onPressed: () => _oneriSec(o),
+                          ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+                if (_soru case final soru?) _SoruKarti(
+                  soru: soru,
+                  yazilan: _yazilan,
+                  dil: dil,
+                  secildi: _oneriSec,
+                  yineDeEkle: () => _digerEkle(_yazilan),
+                ),
+              ],
             ),
-          if (_soru case final soru?) _SoruKarti(
-            soru: soru,
-            yazilan: _yazilan,
-            dil: dil,
-            secildi: _oneriSec,
-            yineDeEkle: () => _digerEkle(_yazilan),
           ),
           const SizedBox(height: 12),
           Wrap(
