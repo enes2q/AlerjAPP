@@ -132,6 +132,9 @@ bool _adindaVar(Alerjen a, Urun urun) => urun.adlar.values
     .any((ad) => bul(a, ad) != null && !(a.haric?.hasMatch(sadelestir(ad)) ?? false));
 
 final _onek = RegExp(r'^[a-z]{2}:');
+
+/// Kelimelerini bildiğimiz diller (logic.py'deki DILLER ile aynı).
+const _diller = {'tr', 'en', 'es', 'fr', 'de', 'ar'};
 String _oneksiz(String s) => s.replaceFirst(_onek, '');
 
 final _harf = RegExp(r'\p{L}', unicode: true);
@@ -143,6 +146,10 @@ Set<String> _kelimeler(Iterable<String> metinler) =>
 
 /// İçindekiler listesini gerçekten anlayabildik mi? Anlamadıysak "eşleşme yok" diyemeyiz.
 bool _okunabildi(Urun u) {
+  // OFF'un tanımadığı İtalyanca "it:latte in polvo" süt olabilir; çoğunluğu tanımak yetmez.
+  if (u.maddeler.any((m) => !m.taniniyor && _onek.hasMatch(m.ad) && !_diller.contains(m.ad.substring(0, 2)))) {
+    return false;
+  }
   // OFF'un dil bilgisine güvenmiyoruz: İspanyolca metin "İngilizce" diye gelebiliyor.
   final maddeler = u.maddeler.isNotEmpty
       ? u.maddeler
