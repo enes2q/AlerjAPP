@@ -171,8 +171,7 @@ class _UrunKarti extends StatelessWidget {
                 children: [
                   Text(ad.isEmpty ? s.isimsizUrun : ad,
                       style: Theme.of(context).textTheme.titleMedium, maxLines: 3, overflow: TextOverflow.ellipsis),
-                  if (u != null && u.marka.isNotEmpty)
-                    Text(u.marka, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  if (u != null && u.marka.isNotEmpty) Text(u.marka, maxLines: 2, overflow: TextOverflow.ellipsis),
                   Text(s.barkodEtiketi(barkod), style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
@@ -228,22 +227,24 @@ class _Icindekiler extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Text.rich(TextSpan(
-          style: temel,
-          children: [
-            for (final (parca, var_) in isaretle(urun.metinler.first, profil))
-              TextSpan(
-                text: parca,
-                style: var_
-                    ? TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: vurgu,
-                        decoration: TextDecoration.underline,
-                        decorationColor: vurgu)
-                    : null,
-              ),
-          ],
-        )),
+        child: Text.rich(
+            textDirection: metinYonu(urun.metinler.first),
+            TextSpan(
+              style: temel,
+              children: [
+                for (final (parca, var_) in bosluklariAyir(isaretle(urun.metinler.first, profil)))
+                  TextSpan(
+                    text: parca,
+                    style: var_
+                        ? TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: vurgu,
+                            decoration: TextDecoration.underline,
+                            decorationColor: vurgu)
+                        : null,
+                  ),
+              ],
+            )),
       ),
     );
   }

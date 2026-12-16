@@ -2,7 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:url_launcher/url_launcher.dart';
 
 import 'alerjenler.dart';
@@ -16,7 +16,8 @@ const surum = '1.0.0';
 String dilKodu(BuildContext context) => Localizations.localeOf(context).languageCode;
 
 /// Bulgu adını (alerjen kimliği, sözlük kimliği ya da serbest metin) arayüz dilinde yazar.
-String bulguAdi(String ad, String dil) => (alerjenBul(ad) ?? besinler.where((b) => b.id == ad).firstOrNull)?.ad(dil) ?? ad;
+String bulguAdi(String ad, String dil) =>
+    (alerjenBul(ad) ?? besinler.where((b) => b.id == ad).firstOrNull)?.ad(dil) ?? ad;
 
 String durumBasligi(S s, Durum d) => switch (d) {
       Durum.kirmizi => s.sonucKirmiziBaslik,
@@ -83,3 +84,21 @@ Future<void> baglantiAc(BuildContext context, String adres) async {
 }
 
 String offUrunAdresi(String barkod) => 'https://world.openfoodfacts.org/product/$barkod';
+
+/// İşaretli parçanın kenarlarındaki boşlukları işaretsiz ayırır: alt çizgi yalnızca kelimenin altında olsun.
+List<(String, bool)> bosluklariAyir(List<(String, bool)> parcalar) => [
+      for (final (metin, isaretli) in parcalar)
+        if (!isaretli || metin.trim().isEmpty)
+          (metin, false)
+        else ...[
+          if (RegExp(r'^\s+').stringMatch(metin) case final bas?) (bas, false),
+          (metin.trim(), true),
+          if (RegExp(r'\s+$').stringMatch(metin) case final son?) (son, false),
+        ],
+    ];
+
+final _sagdanSola = RegExp(r'[֐-ࣿיִ-﷿ﹰ-﻿]');
+
+/// İçindekiler metni arayüz dilinden farklı yazılmış olabilir (Arapça ekranda İngilizce liste):
+/// yönü metnin kendi harflerinden seç.
+TextDirection metinYonu(String metin) => _sagdanSola.hasMatch(metin) ? TextDirection.rtl : TextDirection.ltr;
