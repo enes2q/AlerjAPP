@@ -20,7 +20,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _profilJson = '{"ad":"Mert","alerjenIdleri":["sut","findik"],"digerleri":["domates"]}';
-const _onayJson = '{"surum":1,"zaman":"2026-12-16T00:00:00.000"}';
+const _onayJson = '{"surum":${UygulamaDurumu.onaySurumu},"zaman":"2026-12-16T00:00:00.000"}'; // güncel metin onaylanmış
 
 Future<UygulamaDurumu> uygulamayiAc(WidgetTester t, [Map<String, Object> kayit = const {}]) async {
   // Test ortamının dili İngilizce; uygulama telefonun dilini izler.
@@ -123,6 +123,16 @@ void main() {
       await durum.onayla();
       await t.pump();
       expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('eski metni onaylamış kullanıcıya yeni metin yeniden sorulur', (t) async {
+      final durum = await uygulamayiAc(t, {
+        'profil': _profilJson,
+        'onay': '{"surum":${UygulamaDurumu.onaySurumu - 1},"zaman":"2026-12-15T00:00:00.000"}',
+      });
+      expect(durum.onayVar, isFalse);
+      expect(find.text("AlerjApp'e hoş geldin"), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
     });
   });
 

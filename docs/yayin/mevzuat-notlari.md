@@ -70,6 +70,14 @@ Ayrıntılar [play-store-rehberi.md](play-store-rehberi.md) içinde:
 - 31 Ağustos 2026'dan sonra yeni uygulamalar Android 16'yı (API 36) hedeflemeli. Uygulama zaten 36'yı hedefliyor.
 - Yeni kişisel hesaplarda üretime geçmeden önce 12 kişiyle 14 günlük kapalı test zorunlu.
 
+## 6. Veri ihlali
+
+Kurul'un 2019/10 sayılı kararına göre veri sorumlusu bir ihlali öğrendiğinde Kurul'a gecikmeden
+ve en geç 72 saat içinde bildirir; etkilenen kişilere de makul en kısa sürede haber verir.
+Uygulamanın sunucusu ve kullanıcı kaydı olmadığı için ihlal en çok geliştirici hesaplarından
+(Play Console, GitHub, e-posta) ya da yükleme anahtarından gelebilir. Ne yapılacağı adım adım
+[ihlal-plani.md](ihlal-plani.md) dosyasında.
+
 ## Avukata sorulacaklar
 
 1. Veri hiç bize gelmediği hâlde "veri sorumlusu" sayılır mıyız? VERBİS kaydı gerekir mi?
@@ -80,6 +88,10 @@ Ayrıntılar [play-store-rehberi.md](play-store-rehberi.md) içinde:
 4. Gizlilik metni yalnızca Türkçe ve İngilizce. Arapça, İspanyolca, Almanca, Fransızca kullanan
    kullanıcılar için İngilizce metin yeterli mi?
 5. Sorumluluk reddi maddesi Türk tüketici hukukuna göre geçerli mi, nasıl yazılmalı?
+6. Gizlilik metninde veri sorumlusu olarak iki kişi (Mert Can Yıldırım ve Enes Küçükşahin) yazıyor.
+   Play Console hesabı ise tek kişi adına açılacak. Bu doğru mu, ikimizin arasında yazılı bir
+   anlaşma gerekir mi?
+7. Telefonda kalan veri için de ihlal bildirimi gerekir mi? Hangi durumda Kurul'a bildiririz?
 
 ## Kaynaklar
 
@@ -87,3 +99,4 @@ Ayrıntılar [play-store-rehberi.md](play-store-rehberi.md) içinde:
 - [Google Play: yeni kişisel hesaplar için test şartı](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [VERBİS istisna kararı özeti (Cottgroup)](https://cottgroup.com/tr/blog/kvkk-gdpr/item/verbise-kayit-yukumlulugu-istisnasina-iliskin-uygulama-esaslari-netlestirildi)
 - [Open Food Facts gizlilik politikası](https://world.openfoodfacts.org/privacy)
+- [KVKK: Veri ihlali bildirimi](https://www.kvkk.gov.tr/Icerik/5362/Veri-Ihlali-Bildirimi)

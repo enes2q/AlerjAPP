@@ -13,7 +13,7 @@ class UygulamaDurumu extends ChangeNotifier {
         _onay = depo.onaySurumu();
 
   /// Aydınlatma metni ya da koşullar değişirse artırılır: kullanıcıdan yeniden onay istenir.
-  static const onaySurumu = 1;
+  static const onaySurumu = 2; // 2: veri sorumlusu adları ve e-posta eklendi
 
   final Depo depo;
   final DateTime Function() _saat;

@@ -53,6 +53,15 @@ android {
     }
 }
 
+// Play'e test anahtarıyla imzalı paket gitmesin: anahtar yoksa AAB derlemesi durur.
+// Telefonda denemek için APK (debug imzalı) etkilenmez.
+gradle.taskGraph.whenReady { graph ->
+    if (!anahtarDosyasi.exists() && graph.allTasks.any { it.name == "bundleRelease" }) {
+        throw new GradleException("android/key.properties yok: Play paketi (AAB) yayın anahtarı olmadan derlenmez. " +
+                "Bkz. docs/yayin/play-store-rehberi.md, bölüm 2.")
+    }
+}
+
 flutter {
     source = "../.."
 }

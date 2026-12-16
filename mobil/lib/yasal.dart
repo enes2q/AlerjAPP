@@ -4,7 +4,7 @@
 library;
 
 const _sonGuncelleme = '16.12.2026';
-const iletisim = 'https://github.com/enes2q/AlerjAPP';
+const iletisim = 'alerjapp@outlook.com';
 
 String gizlilikMetni(String dil) => dil == 'tr' ? _gizlilikTr : _gizlilikEn;
 String kosullarMetni(String dil) => dil == 'tr' ? _kosullarTr : _kosullarEn;
@@ -16,7 +16,7 @@ Son güncelleme: $_sonGuncelleme
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca AlerjApp'in kişisel verilerini nasıl işlediğini anlatır.
 
 1. Veri sorumlusu
-AlerjApp geliştiricisi. İletişim: $iletisim
+AlerjApp'i birlikte geliştiren Mert Can Yıldırım ve Enes Küçükşahin. E-posta: $iletisim
 
 2. Hangi veriler, nerede?
 • Profilin: isteğe bağlı adın ve seçtiğin alerjenler. Alerji bilgisi KVKK'ya göre özel nitelikli kişisel veridir (sağlık verisi).
@@ -55,7 +55,7 @@ Last updated: $_sonGuncelleme
 This notice explains how AlerjApp handles personal data, including under Turkey's Personal Data Protection Law No. 6698 (KVKK).
 
 1. Data controller
-The AlerjApp developer. Contact: $iletisim
+Mert Can Yıldırım and Enes Küçükşahin, who develop AlerjApp together. Email: $iletisim
 
 2. What data, and where?
 • Your profile: your optional name and the allergens you select. Allergy information is a special category of personal data (health data).
@@ -111,6 +111,9 @@ Uygulama "olduğu gibi" sunulur. Yürürlükteki mevzuatın izin verdiği ölç�
 
 7. Değişiklikler
 Koşullar değişirse uygulama yeni metni gösterir ve onayını yeniden ister.
+
+8. İletişim
+Soruların ve hata bildirimlerin için: $iletisim
 ''';
 
 const _kosullarEn = '''
@@ -137,4 +140,7 @@ Product data © Open Food Facts contributors, licensed under the Open Database L
 
 7. Changes
 If these terms change, the app will show the new text and ask for your consent again.
+
+8. Contact
+Questions and bug reports: $iletisim
 ''';

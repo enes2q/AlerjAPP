@@ -6,9 +6,11 @@ Play Console'daki açıklamaları oku. Hukuki konular için [mevzuat-notlari.md]
 
 ## 0. Yayından önce mutlaka yapılacaklar
 
-- [ ] **Gerçek iletişim bilgisi.** Gizlilik metninde iletişim olarak şimdilik GitHub adresi yazıyor
-      (`mobil/lib/yasal.dart` içindeki `iletisim`). Bir e-posta adresi koy. Play de geliştirici
-      e-postası istiyor. Metni değiştirince `docs/yayin/` sayfalarını da güncelle.
+- [x] **Gerçek iletişim bilgisi.** Veri sorumluları Mert Can Yıldırım ve Enes Küçükşahin, e-posta
+      `alerjapp@outlook.com` (`mobil/lib/yasal.dart` ve `docs/yayin/` sayfaları). Play Console'daki
+      geliştirici e-postası da bu adres olsun.
+- [ ] **Hesap güvenliği.** [ihlal-plani.md](ihlal-plani.md) dosyasındaki "Şimdiden yapılacaklar"
+      listesi: iki adımlı doğrulama, anahtar yedeği, GitHub uyarıları.
 - [ ] **Hukukçuya kısa bir danışma.** [mevzuat-notlari.md](mevzuat-notlari.md) dosyasının sonundaki
       soruları sor. Ben hukukçu değilim.
 - [ ] **İsim kontrolü.** "AlerjApp" adının marka olarak tescilli olup olmadığına
@@ -17,7 +19,9 @@ Play Console'daki açıklamaları oku. Hukuki konular için [mevzuat-notlari.md]
 ## 1. Geliştirici hesabı
 
 1. [Play Console](https://play.google.com/console)'da hesap aç. Kayıt ücreti bir kerelik 25 ABD dolarıdır.
-2. Kimlik doğrulamasını tamamla.
+2. Kimlik doğrulamasını tamamla. Hesap tek bir kişi ya da kuruluş adına açılır; gizlilik metninde
+   ise ikiniz veri sorumlusu olarak yazıyorsunuz. Mağazada görünen geliştirici adının bununla nasıl
+   uyuşacağını avukata sor ([mevzuat-notlari.md](mevzuat-notlari.md), soru 6).
 3. **Kişisel hesaplar için kapalı test zorunlu:** 13 Kasım 2023'ten sonra açılan kişisel hesaplar,
    üretime (herkese açık yayına) geçmeden önce **en az 12 test kullanıcısıyla, 14 gün kesintisiz**
    kapalı test yapmak zorunda ([Google'ın sayfası](https://support.google.com/googleplay/android-developer/answer/14151465)).
@@ -41,7 +45,10 @@ storeFile=D:/anahtarlar/alerjapp-yukleme.jks
 ```
 
 Play Console'da **Play Uygulama İmzalama** açık kalsın (varsayılan). Böylece asıl imza anahtarını
-Google saklar; senin anahtarın kaybolursa destekten sıfırlatabilirsin.
+Google saklar; senin anahtarın kaybolursa ya da çalınırsa destekten sıfırlatabilirsin.
+
+`key.properties` yoksa `flutter build appbundle` bilerek hata verir: Play'e test anahtarıyla
+imzalı paket gitmesin. Telefonda denemek için `flutter build apk` anahtarsız da çalışır.
 
 ## 3. Yükleme dosyası (AAB)
 

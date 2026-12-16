@@ -6,7 +6,7 @@ Son güncelleme: 16.12.2026
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun (KVKK) 10. maddesi uyarınca AlerjApp'in kişisel verilerini nasıl işlediğini anlatır.
 
 ## 1. Veri sorumlusu
-AlerjApp geliştiricisi. İletişim: https://github.com/enes2q/AlerjAPP
+AlerjApp'i birlikte geliştiren Mert Can Yıldırım ve Enes Küçükşahin. E-posta: alerjapp@outlook.com
 
 ## 2. Hangi veriler, nerede?
 - Profilin: isteğe bağlı adın ve seçtiğin alerjenler. Alerji bilgisi KVKK'ya göre özel nitelikli kişisel veridir (sağlık verisi).
@@ -29,7 +29,7 @@ Verilerin yalnızca okuttuğun ürünlerin alerjenlerini kontrol etmek için iş
 Veriler sen silene kadar telefonunda kalır. Ürün bilgileri bir hafta sonra yenilenir; geçmişte en çok 50 ürün tutulur.
 
 ## 7. Hakların (KVKK md. 11)
-Verilerin zaten senin elinde: profilini istediğin an düzenleyebilir, geçmişi silebilir, Ayarlar > Tüm verilerimi sil ile ya da uygulamayı kaldırarak her şeyi silebilirsin. Açık rızanı geri almak için verilerini silmen yeterlidir. Soruların için: https://github.com/enes2q/AlerjAPP
+Verilerin zaten senin elinde: profilini istediğin an düzenleyebilir, geçmişi silebilir, Ayarlar > Tüm verilerimi sil ile ya da uygulamayı kaldırarak her şeyi silebilirsin. Açık rızanı geri almak için verilerini silmen yeterlidir. Soruların için: alerjapp@outlook.com
 
 ## 8. Çocuklar
 AlerjApp 13 yaşından küçük çocuklara yönelik değildir. Çocuğun için kullanıyorsan profili sen oluştur ve sen yönet.
@@ -45,7 +45,7 @@ Last updated: 16.12.2026
 This notice explains how AlerjApp handles personal data, including under Turkey's Personal Data Protection Law No. 6698 (KVKK).
 
 ## 1. Data controller
-The AlerjApp developer. Contact: https://github.com/enes2q/AlerjAPP
+Mert Can Yıldırım and Enes Küçükşahin, who develop AlerjApp together. Email: alerjapp@outlook.com
 
 ## 2. What data, and where?
 - Your profile: your optional name and the allergens you select. Allergy information is a special category of personal data (health data).
@@ -68,7 +68,7 @@ Your data is processed only to check the products you scan against your allergen
 Data stays on your phone until you delete it. Product information is refreshed after a week; history keeps at most 50 products.
 
 ## 7. Your rights
-Your data is already in your hands: edit your profile at any time, clear your history, or delete everything with Settings > Delete all my data or by uninstalling the app. Deleting your data withdraws your consent. Questions: https://github.com/enes2q/AlerjAPP
+Your data is already in your hands: edit your profile at any time, clear your history, or delete everything with Settings > Delete all my data or by uninstalling the app. Deleting your data withdraws your consent. Questions: alerjapp@outlook.com
 
 ## 8. Children
 AlerjApp is not directed at children under 13. If you use it for your child, create and manage the profile yourself.

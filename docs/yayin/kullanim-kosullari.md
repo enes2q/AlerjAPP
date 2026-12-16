@@ -24,6 +24,9 @@ Uygulama "olduğu gibi" sunulur. Yürürlükteki mevzuatın izin verdiği ölç�
 ## 7. Değişiklikler
 Koşullar değişirse uygulama yeni metni gösterir ve onayını yeniden ister.
 
+## 8. İletişim
+Soruların ve hata bildirimlerin için: alerjapp@outlook.com
+
 ---
 
 # Terms of Use and Disclaimer
@@ -49,3 +52,6 @@ Product data © Open Food Facts contributors, licensed under the Open Database L
 
 ## 7. Changes
 If these terms change, the app will show the new text and ask for your consent again.
+
+## 8. Contact
+Questions and bug reports: alerjapp@outlook.com

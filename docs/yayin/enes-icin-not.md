@@ -3,6 +3,13 @@
 Yayından önce mevzuat ve güvenlik taraması yaptık. Mobil uygulamada düzelttik; senin
 dosyalarına dokunmadık. Masaüstü sürümünde yapman gerekenler aşağıda, önem sırasıyla.
 
+**Bilmen gerekenler:**
+- Gizlilik metninde veri sorumlusu olarak ikimiz yazıyoruz: Mert Can Yıldırım ve Enes Küçükşahin.
+  Ortak e-posta: `alerjapp@outlook.com`. Adının yazılışı yanlışsa söyle.
+- Bir ihlal olursa ne yapacağımız [ihlal-plani.md](ihlal-plani.md) dosyasında. "Şimdiden yapılacaklar"
+  listesinde senin hesapların da var: GitHub'da iki adımlı doğrulama, depoda Dependabot ve gizli
+  anahtar taraması.
+
 ## 1. Ürün resmini yalnızca Open Food Facts'ten yükle
 
 `logic.py:138` her `https://` adresini kabul ediyor. Open Food Facts'teki kayıtları herkes
