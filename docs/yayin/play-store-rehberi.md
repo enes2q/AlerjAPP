@@ -133,7 +133,14 @@ kullanma. Hem uygulamanın kuralı bu, hem de tıbbi iddia sayılabilir.
 **Görseller** (`docs/yayin/gorseller/`)
 - Uygulama simgesi 512×512: `play-ikon-512.png`
 - Tanıtım görseli 1024×500: `tanitim-1024x500.png`
-- Telefon ekran görüntüleri (en az 2): `ekran-*.png`
+- Telefon ekran görüntüleri (en az 2): `ekran-1-tara.png` … `ekran-6-koyu.png`, 1080×1920.
+  Play, uzun kenarın kısa kenarın en fazla 2 katı olmasını istiyor; telefonun ham görüntüsü
+  (1080×2400) bu yüzden doğrudan yüklenemiyor. Ham görüntüler `ham/` klasöründe; yeniden
+  üretmek için `python docs/yayin/gorseller/ekranlar.py docs/yayin/gorseller`.
+- Görüntülerde gerçek ürünler (Tukas, Coca-Cola) ve logoları var. Play'in fikri mülkiyet
+  kuralları yüzünden inceleme sorun çıkarırsa ürün fotoğraflarını bulanıklaştır.
+- Tarama ekranındaki görüntü emülatörün sanal odası. Gerçek telefonda bir ürünün barkodunu
+  okuturken çekilmiş bir görüntü daha iyi durur.
 
 **Kategori:** Yeme ve İçme (Food & Drink). Alternatif: Sağlık ve Fitness.
 **Gizlilik politikası adresi:** herkese açık bir web adresi gerekir. En kolayı GitHub'da
