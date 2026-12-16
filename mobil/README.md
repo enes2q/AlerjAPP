@@ -19,16 +19,18 @@ Flutter 3.27 (Dart 3.6), Android SDK 36, Android Studio'nun Java'sı (21). `flut
 
 ## Önemli: proje yolu
 
-Repo `D:\piton proje dosyası\...` altında. **"dosyası"daki `ı` harfi** Android'in gölgelendirici
-derleyicisini bozuyor. Bu yüzden derlemeyi ASCII bir sürücü harfi üzerinden yapın
-(yeniden başlatınca kaybolur, her seferinde tekrar verin):
+Klasör adında Türkçe harf (ör. `dosyası`daki `ı`) olursa Android'in gölgelendirici derleyicisi
+bozuluyor. Kalıcı çözüm klasörü yeniden adlandırmak: `D:\piton proje dosyasi\AlerjAPP`.
+Boşluklar sorun değil.
+
+Klasör hâlâ eski adıyla duruyorsa derlemeyi ASCII bir sürücü harfi üzerinden yapın
+(yeniden başlatınca kaybolur):
 
 ```powershell
 subst P: "D:\piton proje dosyası\AlerjAPP"
 cd P:\mobil
 ```
 
-Kalıcı çözüm: repoyu yalnızca İngilizce harf içeren bir klasöre taşımak (ör. `D:\projeler\AlerjAPP`).
 Testler (`flutter test`) her iki yoldan da çalışır.
 
 ## Komutlar
