@@ -28,9 +28,23 @@ const besinAnahtarlari = {
 
 /// OFF'tan istenen alanlar (diğerleri indirilmez).
 const offAlanlari = [
-  'product_name', 'product_name_tr', 'product_name_en', 'product_name_es', 'product_name_ar', 'product_name_de',
-  'product_name_fr', 'brands', 'ingredients', 'ingredients_text', 'ingredients_text_tr', 'ingredients_text_en',
-  'allergens_tags', 'traces_tags', 'categories_tags', 'image_front_url', 'nutriments',
+  'product_name',
+  'product_name_tr',
+  'product_name_en',
+  'product_name_es',
+  'product_name_ar',
+  'product_name_de',
+  'product_name_fr',
+  'brands',
+  'ingredients',
+  'ingredients_text',
+  'ingredients_text_tr',
+  'ingredients_text_en',
+  'allergens_tags',
+  'traces_tags',
+  'categories_tags',
+  'image_front_url',
+  'nutriments',
 ];
 
 class Urun {
@@ -76,8 +90,10 @@ class Urun {
   String get imza {
     final parcalar = [
       ...(metinler.map(sadelestir).toList()..sort()),
-      '|', ...([...alerjenEtiketleri]..sort()),
-      '|', ...([...eserEtiketleri]..sort()),
+      '|',
+      ...([...alerjenEtiketleri]..sort()),
+      '|',
+      ...([...eserEtiketleri]..sort()),
     ];
     // FNV-1a, 32 bit: kısa ve kararlı (Dart'ın hashCode'u çalıştırmalar arasında değişebilir).
     var h = 0x811c9dc5;
@@ -126,7 +142,7 @@ class Urun {
       alerjenEtiketleri: _etiketler(p['allergens_tags']),
       eserEtiketleri: _etiketler(p['traces_tags']),
       kategoriler: _etiketler(p['categories_tags']),
-      resim: resim.startsWith('https://') ? resim : '',
+      resim: _offResmi(resim) ? resim : '',
       besinler: _besinler(p['nutriments']),
     );
   }
@@ -136,7 +152,9 @@ class Urun {
         'adlar': adlar,
         'marka': marka,
         'metinler': metinler,
-        'maddeler': [for (final m in maddeler) [m.ad, m.taniniyor]],
+        'maddeler': [
+          for (final m in maddeler) [m.ad, m.taniniyor]
+        ],
         'alerjenEtiketleri': alerjenEtiketleri,
         'eserEtiketleri': eserEtiketleri,
         'kategoriler': kategoriler,
@@ -208,3 +226,11 @@ String htmlCoz(String s) => s.replaceAllMapped(_htmlVarlik, (m) {
       }
       return const {'quot': '"', 'amp': '&', 'lt': '<', 'gt': '>', 'apos': "'", 'nbsp': ' '}[v]!;
     });
+
+/// Resim yalnızca https ile ve Open Food Facts sunucusundan: gizlilik metni böyle söylüyor.
+bool _offResmi(String adres) {
+  final uri = Uri.tryParse(adres);
+  return uri != null &&
+      uri.scheme == 'https' &&
+      (uri.host == 'openfoodfacts.org' || uri.host.endsWith('.openfoodfacts.org'));
+}

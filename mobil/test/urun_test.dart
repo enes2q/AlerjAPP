@@ -30,7 +30,8 @@ void main() {
         'ingredients': [
           {'id': 'en:sugar', 'text': 'sucre', 'is_in_taxonomy': 1},
           {
-            'id': 'en:emulsifier', 'is_in_taxonomy': true,
+            'id': 'en:emulsifier',
+            'is_in_taxonomy': true,
             'ingredients': [
               {'id': 'en:soya-lecithin', 'is_in_taxonomy': 1},
             ],
@@ -55,7 +56,11 @@ void main() {
     });
 
     test('marka liste olarak da gelebilir', () {
-      expect(Urun.offJson('1', {'brands': ['xx:Tukas', 'Kraft']}).marka, 'Tukas, Kraft');
+      expect(
+          Urun.offJson('1', {
+            'brands': ['xx:Tukas', 'Kraft']
+          }).marka,
+          'Tukas, Kraft');
     });
 
     test('yalnızca https resim', () {
@@ -64,25 +69,45 @@ void main() {
           'https://images.openfoodfacts.org/a.jpg');
     });
 
+    test('resim yalnızca Open Food Facts sunucusundan (gizlilik metni böyle diyor)', () {
+      expect(Urun.offJson('1', {'image_front_url': 'https://izleyici.example.com/a.jpg'}).resim, '');
+      expect(Urun.offJson('1', {'image_front_url': 'https://openfoodfacts.org.example.com/a.jpg'}).resim, '');
+      expect(Urun.offJson('1', {'image_front_url': 'https://static.openfoodfacts.org/a.jpg'}).resim,
+          'https://static.openfoodfacts.org/a.jpg');
+    });
+
     test('besin değerleri: tahmini ve imkânsız değerler atlanır, yazı sayılar okunur', () {
       final u = Urun.offJson('1', {
         'nutriments': {
-          'energy-kcal_100g': 539, 'proteins_100g': '6.3', 'fat_100g': 30.9, 'fat_modifier': '',
-          'sugars_100g': 56.3, 'sugars_modifier': '~', 'salt_100g': 250, 'fiber_100g': 0,
+          'energy-kcal_100g': 539,
+          'proteins_100g': '6.3',
+          'fat_100g': 30.9,
+          'fat_modifier': '',
+          'sugars_100g': 56.3,
+          'sugars_modifier': '~',
+          'salt_100g': 250,
+          'fiber_100g': 0,
         },
       });
       expect(u.besinler, {'energy-kcal': 539, 'proteins': 6.3, 'fat': 30.9, 'fiber': 0});
     });
 
     test('kcal yoksa kJ değerinden hesaplanır', () {
-      final u = Urun.offJson('1', {'nutriments': {'energy-kj_100g': 418.4}});
+      final u = Urun.offJson('1', {
+        'nutriments': {'energy-kj_100g': 418.4}
+      });
       expect(u.besinler['energy-kcal'], 100);
     });
 
     test('yanlış tipte alanlar çökertmez', () {
       final u = Urun.offJson('1', {
-        'product_name': 42, 'brands': {'a': 1}, 'ingredients': 'metin', 'ingredients_text': ['liste'],
-        'allergens_tags': 'en:milk', 'nutriments': [1, 2], 'image_front_url': 5,
+        'product_name': 42,
+        'brands': {'a': 1},
+        'ingredients': 'metin',
+        'ingredients_text': ['liste'],
+        'allergens_tags': 'en:milk',
+        'nutriments': [1, 2],
+        'image_front_url': 5,
       });
       expect(u.ad('tr'), '');
       expect(u.icindekilerVar, isFalse);
@@ -93,10 +118,17 @@ void main() {
 
   test('toJson / fromJson gidiş-dönüş', () {
     final u = Urun.offJson('8690508101310', {
-      'product_name': 'Tukas Tomato Paste', 'brands': 'Tukas', 'ingredients_text': 'Tomates',
-      'ingredients': [{'id': 'en:tomato', 'is_in_taxonomy': 1}],
-      'allergens_tags': <String>[], 'traces_tags': ['en:celery'], 'categories_tags': ['en:tomato-pastes'],
-      'image_front_url': 'https://images.openfoodfacts.org/x.jpg', 'nutriments': {'energy-kcal_100g': 100},
+      'product_name': 'Tukas Tomato Paste',
+      'brands': 'Tukas',
+      'ingredients_text': 'Tomates',
+      'ingredients': [
+        {'id': 'en:tomato', 'is_in_taxonomy': 1}
+      ],
+      'allergens_tags': <String>[],
+      'traces_tags': ['en:celery'],
+      'categories_tags': ['en:tomato-pastes'],
+      'image_front_url': 'https://images.openfoodfacts.org/x.jpg',
+      'nutriments': {'energy-kcal_100g': 100},
     });
     final g = Urun.fromJson(u.toJson());
     expect(g.toJson(), u.toJson());
