@@ -43,7 +43,9 @@ final _ceviz = [
   'ceviz', 'walnut', 'nuez', 'nueces', 'noix(?! de (?:coco|muscade|cajou|pecan|macadamia|bresil))', 'walnuss',
   ar('جوز'),
 ];
-final _kaju = ['kaju', 'cashew', 'anacardo', 'cajou', ar('كاجو')];
+final _kaju = [
+  'kaju', 'cashew', 'anacardo', 'cajou', '(?:nuez|nueces) de la india', 'castanha de caju', ar('كاجو'),
+];
 
 /// Hangi yemiş olduğunu söylemeyen ifadeler ve tek tek seçilemeyen yemişler.
 final _genelYemis = [
@@ -69,8 +71,10 @@ final List<Alerjen> alerjenler = [
     'yog(?:h?u|ou)rt', 'yogur', 'tereyag', 'krema', 'krem santi', 'kaymak', 'kefir', 'ayran', 'kazein', 'kasein',
     'milk', 'lactos', 'lactalbumin', 'lactoglobulin', 'dairy', 'cheese', 'butter', 'cream', 'whey', 'casein', 'curd',
     'ghee', 'mozzarella', 'cheddar', 'parmesan', 'mascarpone', 'leche', 'lacteo', 'queso', 'mantequilla', 'nata\\b',
-    'lait(?!ue)', 'laitier', 'fromage', 'beurre', 'cremes?\\b', 'lactoserum', 'babeurre', 'milch', 'kase',
-    'sahne', 'molke', 'quark', 'joghurt', ar('حليب'), '${ar('لبن')}(?!ان)', ar('جبن'), ar('زبدة'), ar('قشدة'),
+    'lait(?!ue)', 'laitier', 'fromage', 'beurre', 'cremes?\\b', 'lactoserum', 'babeurre', 'kase',
+    // Almanca bileşik kelimeler: "Magermilchpulver", "Süßmolke", "Frischkäse".
+    '[a-z]*milch', '[a-z]*molke', '[a-z]*sahne', '[a-z]*kase\\b', '[a-z]*quark', '(?:sauer|suss|schlag)?rahm',
+    'markenbutter', 'joghurt', ar('حليب'), '${ar('لبن')}(?!ان)', ar('جبن'), ar('زبدة'), ar('قشدة'),
     ar('كازين'), ar('لاكتوز'), ar('ألبان'),
   ], [
     '(?:soya|badem|yulaf|pirinc|findik|hindistan cevizi) sutu',
@@ -78,6 +82,7 @@ final List<Alerjen> alerjenler = [
     'coconut (?:milk|cream)', 'cream of tartar', 'butternut', 'lait d\\S* ?(?:amande|avoine|soja|coco|riz)',
     'leche de (?:soja|almendra|coco|avena|arroz)', 'beurre de (?:cacao|cacahuete|karite)', 'manteca de cacao',
     '${ar('حليب')} ?(?:ال)?(?:صويا|لوز|شوفان|جوز هند)',
+    '(?:kokos|soja|mandel|hafer|reis)(?: ?nuss)?milch', 'milchsaure', '(?:kakao|erdnuss|mandel|shea)butter',
   ]),
   Alerjen('gluten', const {
     'tr': 'Gluten', 'en': 'Gluten', 'ar': 'الغلوتين', 'es': 'Gluten', 'de': 'Gluten', 'fr': 'Gluten',
@@ -90,18 +95,19 @@ final List<Alerjen> alerjenler = [
     'harina(?! de (?:maiz|arroz|garbanzo|soja|almendra|coco|trigo sarraceno|alforfon|patata|yuca|mandioca|castana))',
     'cebada', 'centeno', 'avena', 'espelta', 'semola', 'cuscus', 'pan\\b', 'galleta', 'ble\\b',
     'farine(?! de (?:riz|mais|sarrasin|pois|soja|amande|coco|chataigne|lupin|manioc))', 'orge', 'seigle', 'avoine',
-    'epeautre', 'semoule', 'pain\\b', 'weizen', 'gerste', 'roggen', 'hafer', 'dinkel', 'griess', 'mehl', 'malz',
-    'brot(?!aufstrich)', 'keks', 'panier', ar('قمح'), '${ar('دقيق')}(?! ?(?:ال)?(?:ذره|ارز|رز))',
+    'epeautre', 'semoule', 'pain\\b', '[a-z]*weizen', 'gerste', 'roggen', '[a-z]*hafer', 'dinkel', '[a-z]*griess', 'mehl',
+    'malz(?!eme)', 'brot(?!aufstrich|h)', 'keks', 'panier', ar('قمح'), '${ar('دقيق')}(?! ?(?:ال)?(?:ذره|ارز|رز))',
     '${ar('طحين')}(?!ه)', ar('شعير'), ar('شوفان'), ar('جاودار'), ar('سميد'), ar('غلوتين'), ar('جلوتين'),
     ar('خبز'), ar('بسكويت'), ar('برغل'), ar('كسكس'),
   ], [
     'glutensiz', 'gluten (?:free|frei)', 'glutenfrei', 'gluten icermez', '(?:sin|sans|without|no) gluten',
     'arpacik', 'kara bugday', 'trigo sarraceno', 'ble noir', 'خالي من (?:ال)?[غج]لوتين',
+    'buchweizen', '(?:mais|reis)griess',
   ]),
   Alerjen('yumurta', const {'tr': 'Yumurta', 'en': 'Egg', 'ar': 'البيض', 'es': 'Huevo', 'de': 'Ei', 'fr': 'Œuf'},
       'eggs', [
     'yumurta', 'egg', 'albumin', 'albumen', 'ovalbumin', 'lizozim', 'lysozyme', 'mayon', 'e ?1105', 'huevo',
-    'yema\\b', 'oeuf', 'ovoproduit', 'eier', 'ei\\b', 'eigelb', 'eiklar', 'eiweiss', 'eipulver', 'vollei',
+    'yema\\b', 'oeuf', 'ovoproduit', 'eier', 'ei\\b', 'eigelb', 'eiklar', 'eiweiss', 'eipulver', 'vollei', 'huhnerei',
     '${ar('بيض')}(?!اء)',
   ], ['eggplant', 'yumurtasiz', 'egg ?free', 'eggless']),
   Alerjen('yer_fistigi', const {

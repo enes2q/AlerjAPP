@@ -102,6 +102,17 @@ void main() {
     expect((s.durum, s.bulgular.single.neden), (Durum.sari, Neden.okunamadi));
   });
 
+  test('Almanca bileşik kelimedeki süt yeşile kaçmaz', () {
+    expect(durum(urun(['Zucker, Magermilchpulver, Palmöl']), ['sut']), Durum.kirmizi);
+  });
+
+  test('bilmediğimiz dilde tek madde bile yeşili engeller', () {
+    const taninan = [Madde('en:sugar', true), Madde('en:palm-oil', true), Madde('en:cocoa', true)];
+    expect(durum(urun([], maddeler: taninan), ['sut']), Durum.yesil);
+    final s = analizEt(urun([], maddeler: const [...taninan, Madde('it:latte in polvo', false)]), profil(['sut']));
+    expect((s.durum, s.bulgular.single.neden), (Durum.sari, Neden.okunamadi));
+  });
+
   test('sözlükte olmayan kelime bulunursa kırmızı, bulunmazsa sarı (asla yeşil)', () {
     expect(durum(urun(['su, zerdeçal tozu']), [], ['zerdeçal']), Durum.kirmizi);
     final s = analizEt(urun(['su, şeker']), profil(['sut'], ['zerdeçal']));
