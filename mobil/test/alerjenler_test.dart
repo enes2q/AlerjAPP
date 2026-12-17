@@ -36,7 +36,9 @@ void main() {
       ('yer_fistigi', 'antep fıstığı, şeker'), ('yer_fistigi', 'water, arachidic acid'),
       ('yumurta', 'eggplant'), ('sut', 'lait de coco, laitue'), ('ceviz', 'nuez moscada'),
       ('gluten', 'harina de arroz'), ('yumurta', 'شوكولاتة بيضاء'), ('gluten', 'طحينة'),
-      ('sut', 'leche de soja'),
+      ('sut', 'leche de soja'), ('sut', 'Kokosmilch'), ('sut', 'Kokosnussmilch'), ('sut', 'Hafermilch'),
+      ('sut', 'Milchsäure'), ('sut', 'Kakaobutter'), ('gluten', 'Buchweizen'), ('gluten', 'Maisgrieß'),
+      ('gluten', 'malzeme'),
     ]) {
       test('$id ✗ $metin', () => expect(b(id, metin), isNull));
     }
@@ -53,7 +55,10 @@ void main() {
       ('susam', 'طحينة'), ('balik', 'thon'), ('balik', 'pescado'), ('kabuklu', 'crevettes'),
       ('yumusakcalar', 'mejillones'), ('hardal', 'Senf'), ('kereviz', 'céleri'),
       ('sulfit', 'anhydride sulfureux'), ('lupin', 'altramuz'), ('badem', 'Mandeln'),
-      ('kaju', 'noix de cajou'), ('ceviz', 'Walnüsse'),
+      ('kaju', 'noix de cajou'), ('ceviz', 'Walnüsse'), ('sut', 'Magermilchpulver'), ('sut', 'Süßmolkenpulver'),
+      ('sut', 'Frischkäse'), ('sut', 'Schlagsahne'), ('sut', 'Sauerrahm'), ('sut', 'Markenbutter'),
+      ('gluten', 'Hartweizengrieß'), ('gluten', 'Vollkornhafer'), ('yumurta', 'Hühnereiweiß'),
+      ('kaju', 'nuez de la India'),
     ]) {
       test('$id ← $metin', () => expect(b(id, metin), isNotNull));
     }
